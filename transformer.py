@@ -21,20 +21,28 @@ def init_weight(*shape):
 
 def init_attention():
     return (init_weight(N, h, d_model, d_k), init_weight(N, h, d_model, d_k),
-            init_weight(N, h, d_model, d_v), init_weight(N, h * d_v, d_model),
-            np.ones((N, d_model)), np.zeros((N, d_model)))
+            init_weight(N, h, d_model, d_v), init_weight(N, h * d_v, d_model))
 
 def init_feed_forward():
     return (init_weight(N, d_model, d_ff), np.zeros((N, d_ff)),
-            init_weight(N, d_ff, d_model), np.zeros((N, d_model)),
-            np.ones((N, d_model)), np.zeros((N, d_model)))
+            init_weight(N, d_ff, d_model), np.zeros((N, d_model)))
+
+def init_add_and_norm():
+    return np.ones((N, d_model)), np.zeros((N, d_model))
 
 E = init_weight(v, d_model)
-W_Q_self_enc, W_K_self_enc, W_V_self_enc, W_O_self_enc, gain_self_enc, bias_self_enc = init_attention()
-W_1_enc, b_1_enc, W_2_enc, b_2_enc, gain_ff_enc, bias_ff_enc = init_feed_forward()
-W_Q_self_dec, W_K_self_dec, W_V_self_dec, W_O_self_dec, gain_self_dec, bias_self_dec = init_attention()
-W_Q_cross, W_K_cross, W_V_cross, W_O_cross, gain_cross, bias_cross = init_attention()
-W_1_dec, b_1_dec, W_2_dec, b_2_dec, gain_ff_dec, bias_ff_dec = init_feed_forward()
+
+W_Q_self_enc, W_K_self_enc, W_V_self_enc, W_O_self_enc = init_attention()
+gain_self_enc, bias_self_enc = init_add_and_norm()
+W_1_enc, b_1_enc, W_2_enc, b_2_enc = init_feed_forward()
+gain_ff_enc, bias_ff_enc = init_add_and_norm()
+
+W_Q_self_dec, W_K_self_dec, W_V_self_dec, W_O_self_dec = init_attention()
+gain_self_dec, bias_self_dec = init_add_and_norm()
+W_Q_cross, W_K_cross, W_V_cross, W_O_cross = init_attention()
+gain_cross, bias_cross = init_add_and_norm()
+W_1_dec, b_1_dec, W_2_dec, b_2_dec = init_feed_forward()
+gain_ff_dec, bias_ff_dec = init_add_and_norm()
 
 # 2. Helpers
 def softmax(x, axis=-1):
