@@ -24,11 +24,7 @@ and `W_2`) and which don't (`W_Q`, `W_K`, `W_V`, `W_O`).
 
 The paper doesn't specify an initialisation. `init_weight` draws from
 `normal(0, 1/sqrt(fan_in))`, taking fan-in as the second-to-last dimension so one
-call builds a whole `N`-layer stack. The scale carries more weight than it looks:
-unscaled weights make the values reaching each softmax large enough to saturate it,
-every head reduces to copying a single position, and the token representations are
-indistinguishable by the last layer. Same reasoning as the `1/sqrt(d_k)` inside
-attention.
+call builds a whole `N`-layer stack.
 
 `training` gates dropout and defaults to `False`, so a forward pass is deterministic.
 
