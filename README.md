@@ -1,7 +1,7 @@
 # transformer
 
-My naive implementation of [Attention Is All You Need][paper] in numpy — the forward
-pass, one sequence at a time, no training. It follows the equations rather than the
+My naive implementation of [Attention Is All You Need][paper] in numpy. Forward pass
+only, one sequence at a time, no training. It follows the equations rather than the
 optimised form, so the `h` heads are `h` separate projections concatenated before
 `W^O` and `Q`, `K` and `V` get their own matmuls, where an implementation built to
 run fast would fuse each into one matrix.
