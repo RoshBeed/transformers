@@ -20,8 +20,9 @@ The `h` heads are `h` separate projections concatenated before `W^O`, not one wi
 matrix pulled apart by a reshape, and `Q`, `K` and `V` get three matmuls rather than
 one. The fused forms are faster and arithmetically identical, but their reshape is
 shape-correct whichever axis it splits — split the sequence instead of the feature
-dimension and the heads each see part of the sequence, the output shape is still
-right, and nothing raises. Projections written out per head can't express that.
+dimension and the heads partition the tokens rather than the features, the output
+shape is still right, and nothing raises. Projections written out per head can't
+express that.
 
 ## Where the paper leaves it to you
 
@@ -34,16 +35,16 @@ and the sum of the embeddings and the positional encodings. tensor2tensor also d
 the attention weights and the FFN hidden layer, which the paper never mentions. I
 followed the text, so this won't match implementations that include them.
 
-The causal mask isn't attention's call to make: two of attention's three uses in
-§3.2.3 are unmasked. §3.1 puts the masking on the decoder's self-attention sublayer,
-so that's where it gets built.
+The causal mask is not part of attention: two of the three applications in §3.2.3
+are unmasked. §3.1 places it on the decoder's self-attention sublayer, so that is
+where it is built.
 
 ## Scope
 
 All of §3, nothing from §5 onward. `d_model`, `d_ff` and the vocabulary are scaled
 down from Table 3 so a forward pass is instant, with `d_k = d_v = d_model / h` and
 `d_ff = 4 · d_model` intact; `N`, `h` and `P_drop` are the paper's. No batch
-dimension and no padding mask, which you want together or not at all.
+dimension and no padding mask, which are only useful together.
 
 ## Running it
 
