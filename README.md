@@ -17,7 +17,8 @@ uv run transformer.py
 ## The code
 
 `transformer.py` is four sections: dimensions and parameters, helpers, layers,
-forward pass. Every sublayer is `LayerNorm(x + Dropout(Sublayer(x)))`:
+forward pass. The dimensions are the base model's. Every sublayer is
+`LayerNorm(x + Dropout(Sublayer(x)))`:
 
 ```python
 residual, x = x, multi_head_attention(x, x, x, W_Q_self, W_K_self, W_V_self, W_O_self)
@@ -33,9 +34,4 @@ query projections of `d_model × d_k`.
 
 Three places, on one rate: the sum of the embeddings and the positional encodings,
 the attention weights after the softmax, and each sublayer's output before the
-residual add. Not the feed-forward hidden layer, which tensor2tensor drops.
-
-## Scope
-
-The architecture only: no loss, no gradients, no optimiser, no beam search, no
-tokeniser. Dimensions are the base model's. No batch dimension and no padding mask.
+residual add.
