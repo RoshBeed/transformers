@@ -96,20 +96,27 @@ def output_probabilities(x):
 # 3. Layers
 def encoder_layer(x, W_Q_self, W_K_self, W_V_self, W_O_self, gain_self, bias_self,
                   W_1, b_1, W_2, b_2, gain_ffn, bias_ffn):
-    x = add_and_norm(x, dropout(multi_head_attention(x, x, x, W_Q_self, W_K_self, W_V_self,
-                                                     W_O_self)), gain_self, bias_self)
-    x = add_and_norm(x, dropout(ffn(x, W_1, b_1, W_2, b_2)), gain_ffn, bias_ffn)
+    residual, x = x, multi_head_attention(x, x, x, W_Q_self, W_K_self, W_V_self, W_O_self)
+    x = dropout(x)
+    x = add_and_norm(residual, x, gain_self, bias_self)
+    residual, x = x, ffn(x, W_1, b_1, W_2, b_2)
+    x = dropout(x)
+    x = add_and_norm(residual, x, gain_ffn, bias_ffn)
     return x
 
 def decoder_layer(y, z, W_Q_self, W_K_self, W_V_self, W_O_self, gain_self, bias_self,
                   W_Q_cross, W_K_cross, W_V_cross, W_O_cross, gain_cross, bias_cross,
                   W_1, b_1, W_2, b_2, gain_ffn, bias_ffn):
-    y = add_and_norm(y, dropout(multi_head_attention(y, y, y, W_Q_self, W_K_self, W_V_self,
-                                                     W_O_self, subsequent_mask(len(y)))),
-                     gain_self, bias_self)
-    y = add_and_norm(y, dropout(multi_head_attention(y, z, z, W_Q_cross, W_K_cross, W_V_cross,
-                                                     W_O_cross)), gain_cross, bias_cross)
-    y = add_and_norm(y, dropout(ffn(y, W_1, b_1, W_2, b_2)), gain_ffn, bias_ffn)
+    residual, y = y, multi_head_attention(y, y, y, W_Q_self, W_K_self, W_V_self, W_O_self,
+                                          subsequent_mask(len(y)))
+    y = dropout(y)
+    y = add_and_norm(residual, y, gain_self, bias_self)
+    residual, y = y, multi_head_attention(y, z, z, W_Q_cross, W_K_cross, W_V_cross, W_O_cross)
+    y = dropout(y)
+    y = add_and_norm(residual, y, gain_cross, bias_cross)
+    residual, y = y, ffn(y, W_1, b_1, W_2, b_2)
+    y = dropout(y)
+    y = add_and_norm(residual, y, gain_ffn, bias_ffn)
     return y
 
 def encoder(x):
