@@ -24,20 +24,16 @@ dimension and the heads partition the tokens rather than the features, the outpu
 shape is still right, and nothing raises. Projections written out per head can't
 express that.
 
-## Where the paper leaves it to you
+## Interpretation
 
-§3.1 says layer normalization and cites Ba et al. Follow the citation and each of the
-30 normalizations carries a learned gain and bias; go by §3.1 alone and `layer_norm`
-ends up with no parameters at all.
+§3.1 says layer normalization and cites Ba et al. This follows the citation, so each
+of the 30 normalizations has a learned gain and bias — read §3.1 on its own and
+`layer_norm` ends up with no parameters at all.
 
-§5.4 names two places for dropout — each sublayer's output before the residual add,
+§5.4 names two places for dropout: each sublayer's output before the residual add,
 and the sum of the embeddings and the positional encodings. tensor2tensor also drops
-the attention weights and the FFN hidden layer, which the paper never mentions. I
-followed the text, so this won't match implementations that include them.
-
-The causal mask is not part of attention: two of the three applications in §3.2.3
-are unmasked. §3.1 places it on the decoder's self-attention sublayer, so that is
-where it is built.
+the attention weights and the FFN hidden layer, which the paper never mentions. This
+follows the text, so it won't match implementations that include them.
 
 ## Scope
 
