@@ -17,20 +17,7 @@ uv run transformer.py
 ## The code
 
 `transformer.py` is four sections: dimensions and parameters, helpers, layers,
-forward pass.
-
-| code | paper |
-| --- | --- |
-| `encoder_layer`, `decoder_layer`, `add_and_norm` | §3.1 |
-| `scaled_dot_product_attention` | §3.2.1 |
-| `multi_head_attention` | §3.2.2 |
-| `subsequent_mask` | §3.2.3 |
-| `ffn` | §3.3 |
-| `embed`, `output_probabilities` | §3.4 |
-| `positional_encoding` | §3.5 |
-| `dropout` | §5.4 |
-
-Every sublayer is `LayerNorm(x + Dropout(Sublayer(x)))`:
+forward pass. Every sublayer is `LayerNorm(x + Dropout(Sublayer(x)))`:
 
 ```python
 residual, x = x, multi_head_attention(x, x, x, W_Q_self, W_K_self, W_V_self, W_O_self)
@@ -44,12 +31,16 @@ query projections of `d_model × d_k`.
 
 ## Dropout
 
-§5.4 names two places for dropout: each sublayer's output before the residual add,
-and the sum of the embeddings and the positional encodings. tensor2tensor also drops
-the attention weights and the FFN hidden layer, which the paper never mentions. This
-has only the two, so it won't match implementations that include the others.
+Section 5.4 gives two places: each sublayer's output before the residual add, and
+the sum of the embeddings and the positional encodings. A third turns up in section
+6.3, where the parsing experiments mention tuning "the dropout, both attention and
+residual", so the attention weights are dropped as well. All three are here, sharing
+the one rate the paper quotes.
+
+tensor2tensor has a fourth on the hidden layer of the feed-forward network. That one
+appears nowhere in the paper, and isn't here.
 
 ## Scope
 
-All of §3, nothing from §5 onward. Dimensions are the base model's from Table 3. No
-batch dimension and no padding mask.
+The architecture only: no loss, no gradients, no optimiser, no beam search, no
+tokeniser. Dimensions are the base model's. No batch dimension and no padding mask.

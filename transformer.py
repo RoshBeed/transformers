@@ -72,7 +72,7 @@ def scaled_dot_product_attention(Q, K, V, mask=None):
     scores = (Q @ K.T) / np.sqrt(d_k)
     if mask is not None:
         scores = np.where(mask, scores, -np.inf)
-    return softmax(scores) @ V
+    return dropout(softmax(scores)) @ V
 
 def multi_head_attention(Q, K, V, W_Q, W_K, W_V, W_O, mask=None):
     heads = [scaled_dot_product_attention(Q @ W_Q_i, K @ W_K_i, V @ W_V_i, mask)
