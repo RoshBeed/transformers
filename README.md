@@ -26,7 +26,5 @@ dimension and no padding mask, which are only useful together.
 ## Running it
 
 ```shell
-uv venv
-uv pip install -r requirements.txt
-.venv/bin/python transformer.py
+uv run transformer.py
 ```

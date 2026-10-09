@@ -1,2 +1,0 @@
-numpy==2.5.3
-ipykernel==6.31.0
