@@ -6,26 +6,46 @@ optimised form, so the `h` heads are `h` separate projections concatenated befor
 `W^O` and `Q`, `K` and `V` get their own matmuls, where an implementation built to
 run fast would fuse each into one matrix.
 
+```shell
+uv run transformer.py
+```
+
 [paper]: https://arxiv.org/abs/1706.03762
 
-## The code
+## Layout
 
-Hyperparameters and weights are module-level variables, so `d_k` in the code is `d_k`
-in the paper and the functions read the way the equations do. Weights are one array
-per name indexed by layer: `W_Q_self_enc[layer]` is that layer's query projections
-for encoder self-attention, shaped `(h, d_model, d_k)`.
+`transformer.py` is four sections: dimensions and parameters, helpers, layers,
+forward pass. Each helper is one operation the paper names.
 
-The helpers are one per operation the paper names: `scaled_dot_product_attention`,
-`multi_head_attention`, `ffn`, `add_and_norm`, `layer_norm`, `positional_encoding`,
-`subsequent_mask`, `embed`, `output_probabilities`. There are no `Linear` or `ReLU`
-wrappers, since `x @ W_1 + b_1` and `np.maximum(0, x)` are already the clearest way
-to write those, and wrapping them would hide which projections carry a bias (`W_1`
-and `W_2`) and which don't (`W_Q`, `W_K`, `W_V`, `W_O`).
+| helper | paper |
+| --- | --- |
+| `scaled_dot_product_attention` | §3.2.1, eq. 1 |
+| `multi_head_attention` | §3.2.2 |
+| `ffn` | §3.3, eq. 2 |
+| `add_and_norm`, `layer_norm` | §3.1 |
+| `subsequent_mask` | §3.2.3 |
+| `embed`, `output_probabilities` | §3.4 |
+| `positional_encoding` | §3.5 |
+| `dropout` | §5.4 |
 
-The paper doesn't specify an initialisation; weights are drawn from
-`normal(0, 1/sqrt(d_in))`.
+A sublayer is three lines. `encoder_layer` is two of them, `decoder_layer` three:
 
-`training` gates dropout and defaults to `False`, so a forward pass is deterministic.
+```python
+residual, x = x, multi_head_attention(x, x, x, W_Q_self, W_K_self, W_V_self, W_O_self)
+x = dropout(x)
+x = add_and_norm(residual, x, gain_self, bias_self)
+```
+
+## Conventions
+
+Hyperparameters and weights are module-level variables, so `d_k` in the code is
+`d_k` in the paper. Weights are one array per name indexed by layer:
+`W_Q_self_enc[layer]` is that layer's query projections for encoder self-attention,
+shaped `(h, d_model, d_k)`.
+
+There are no `Linear` or `ReLU` wrappers. `x @ W_1 + b_1` and `np.maximum(0, x)` are
+already the clearest way to write those, and wrapping them would hide which
+projections carry a bias (`W_1`, `W_2`) and which don't (`W_Q`, `W_K`, `W_V`, `W_O`).
 
 ## Dropout
 
@@ -37,11 +57,6 @@ others.
 
 ## Scope
 
-All of §3, nothing from §5 onward. The dimensions are the base model's from Table 3.
+All of §3, nothing from §5 onward. Dimensions are the base model's from Table 3.
+`training` gates dropout and defaults to `False`, so a forward pass is deterministic.
 No batch dimension and no padding mask, which are only useful together.
-
-## Running it
-
-```shell
-uv run transformer.py
-```
