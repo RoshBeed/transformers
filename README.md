@@ -16,16 +16,13 @@ position.
 
 [paper]: https://arxiv.org/abs/1706.03762
 
-## Interpretation
-
-§3.1 says layer normalization and cites Ba et al. This follows the citation, so each
-of the 30 normalizations has a learned gain and bias — read §3.1 on its own and
-`layer_norm` ends up with no parameters at all.
+## Dropout
 
 §5.4 names two places for dropout: each sublayer's output before the residual add,
 and the sum of the embeddings and the positional encodings. tensor2tensor also drops
 the attention weights and the FFN hidden layer, which the paper never mentions. This
-follows the text, so it won't match implementations that include them.
+has the two the paper names, so it won't match implementations that include the
+others.
 
 ## Scope
 
