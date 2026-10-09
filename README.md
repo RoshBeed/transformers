@@ -22,9 +22,8 @@ wrappers, since `x @ W_1 + b_1` and `np.maximum(0, x)` are already the clearest 
 to write those, and wrapping them would hide which projections carry a bias (`W_1`
 and `W_2`) and which don't (`W_Q`, `W_K`, `W_V`, `W_O`).
 
-The paper doesn't specify an initialisation. `init_weight` draws from
-`normal(0, 1/sqrt(fan_in))`, taking fan-in as the second-to-last dimension so one
-call builds a whole `N`-layer stack.
+The paper doesn't specify an initialisation; weights are drawn from
+`normal(0, 1/sqrt(d_in))`.
 
 `training` gates dropout and defaults to `False`, so a forward pass is deterministic.
 
