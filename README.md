@@ -16,12 +16,12 @@ position.
 
 ## Unfused on purpose
 
-The `h` heads are `h` separate projections, concatenated before `W^O`, instead of one
-wide matrix pulled apart by a reshape. That reshape is what I got wrong the first
-time: it stays shape-correct whether or not you split the axis you meant to, and mine
-was cutting the sequence rather than the feature dimension, so head 0 only ever saw
-the first half of the tokens. Nothing raised and the output shape was right. `Q`, `K`
-and `V` get three separate matmuls for the same reason.
+The `h` heads are `h` separate projections concatenated before `W^O`, not one wide
+matrix pulled apart by a reshape, and `Q`, `K` and `V` get three matmuls rather than
+one. The fused forms are faster and arithmetically identical, but their reshape is
+shape-correct whichever axis it splits — split the sequence instead of the feature
+dimension and the heads each see part of the sequence, the output shape is still
+right, and nothing raises. Projections written out per head can't express that.
 
 ## Where the paper leaves it to you
 
