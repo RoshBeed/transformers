@@ -30,8 +30,6 @@ Hyperparameters and weights are plain variables, so `d_k` in the code is `d_k` i
 paper. Weights are indexed by layer: `W_Q_self_enc[layer]` holds that layer's `h`
 query projections of `d_model × d_k`.
 
-## Dropout
-
-Three places, on one rate: the sum of the embeddings and the positional encodings,
-the attention weights after the softmax, and each sublayer's output before the
-residual add.
+Dropout sits in three places, on one rate: the sum of the embeddings and the
+positional encodings, the attention weights after the softmax, and each sublayer's
+output before the residual add. It is the identity until `training` is set.
