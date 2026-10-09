@@ -4,8 +4,8 @@ rng = np.random.default_rng()
 
 # 1. Dimensions & Parameters
 n = 8
-d_vocab = 32
-d_model = 64
+d_vocab = 37000
+d_model = 512
 h = 8
 N = 6
 assert d_model % h == 0
