@@ -31,14 +31,9 @@ query projections of `d_model × d_k`.
 
 ## Dropout
 
-Section 5.4 gives two places: each sublayer's output before the residual add, and
-the sum of the embeddings and the positional encodings. A third turns up in section
-6.3, where the parsing experiments mention tuning "the dropout, both attention and
-residual", so the attention weights are dropped as well. All three are here, sharing
-the one rate the paper quotes.
-
-tensor2tensor has a fourth on the hidden layer of the feed-forward network. That one
-appears nowhere in the paper, and isn't here.
+Three places, on one rate: the sum of the embeddings and the positional encodings,
+the attention weights after the softmax, and each sublayer's output before the
+residual add. Not the feed-forward hidden layer, which tensor2tensor drops.
 
 ## Scope
 
