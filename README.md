@@ -1,8 +1,10 @@
 # transformer
 
 My naive implementation of [Attention Is All You Need][paper] in numpy — the forward
-pass, one sequence at a time, no training. Written to follow the equations rather
-than to run fast, so it reads closer to the paper than to the paper's own code.
+pass, one sequence at a time, no training. It follows the equations rather than the
+optimised form, so the `h` heads are `h` separate projections concatenated before
+`W^O` and `Q`, `K` and `V` get their own matmuls, where an implementation built to
+run fast would fuse each into one matrix.
 
 ```console
 python transformer.py
@@ -13,16 +15,6 @@ Encoder output, decoder output, and a distribution over the vocabulary for each
 position.
 
 [paper]: https://arxiv.org/abs/1706.03762
-
-## Unfused on purpose
-
-The `h` heads are `h` separate projections concatenated before `W^O`, not one wide
-matrix pulled apart by a reshape, and `Q`, `K` and `V` get three matmuls rather than
-one. The fused forms are faster and arithmetically identical, but their reshape is
-shape-correct whichever axis it splits — split the sequence instead of the feature
-dimension and the heads partition the tokens rather than the features, the output
-shape is still right, and nothing raises. Projections written out per head can't
-express that.
 
 ## Interpretation
 
