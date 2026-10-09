@@ -4,7 +4,7 @@ rng = np.random.default_rng()
 
 # 1. Dimensions & Parameters
 n = 8
-v = 32
+d_vocab = 32
 d_model = 64
 h = 8
 N = 6
@@ -19,44 +19,44 @@ training = False
 def init_weight(*shape):
     return rng.normal(0, shape[-2] ** -0.5, shape)
 
-def init_attention():
+def init_multi_head_attention():
     return (init_weight(N, h, d_model, d_k), init_weight(N, h, d_model, d_k),
             init_weight(N, h, d_model, d_v), init_weight(N, h * d_v, d_model))
 
-def init_feed_forward():
+def init_ffn():
     return (init_weight(N, d_model, d_ff), np.zeros((N, d_ff)),
             init_weight(N, d_ff, d_model), np.zeros((N, d_model)))
 
 def init_add_and_norm():
     return np.ones((N, d_model)), np.zeros((N, d_model))
 
-E = init_weight(v, d_model)
+E = init_weight(d_vocab, d_model)
 
-W_Q_self_enc, W_K_self_enc, W_V_self_enc, W_O_self_enc = init_attention()
+W_Q_self_enc, W_K_self_enc, W_V_self_enc, W_O_self_enc = init_multi_head_attention()
 gain_self_enc, bias_self_enc = init_add_and_norm()
-W_1_enc, b_1_enc, W_2_enc, b_2_enc = init_feed_forward()
-gain_ff_enc, bias_ff_enc = init_add_and_norm()
+W_1_enc, b_1_enc, W_2_enc, b_2_enc = init_ffn()
+gain_ffn_enc, bias_ffn_enc = init_add_and_norm()
 
-W_Q_self_dec, W_K_self_dec, W_V_self_dec, W_O_self_dec = init_attention()
+W_Q_self_dec, W_K_self_dec, W_V_self_dec, W_O_self_dec = init_multi_head_attention()
 gain_self_dec, bias_self_dec = init_add_and_norm()
-W_Q_cross, W_K_cross, W_V_cross, W_O_cross = init_attention()
-gain_cross, bias_cross = init_add_and_norm()
-W_1_dec, b_1_dec, W_2_dec, b_2_dec = init_feed_forward()
-gain_ff_dec, bias_ff_dec = init_add_and_norm()
+W_Q_cross_dec, W_K_cross_dec, W_V_cross_dec, W_O_cross_dec = init_multi_head_attention()
+gain_cross_dec, bias_cross_dec = init_add_and_norm()
+W_1_dec, b_1_dec, W_2_dec, b_2_dec = init_ffn()
+gain_ffn_dec, bias_ffn_dec = init_add_and_norm()
 
 # 2. Helpers
 def softmax(x, axis=-1):
     x_shifted = x - np.max(x, axis=axis, keepdims=True)
     return np.exp(x_shifted) / np.sum(np.exp(x_shifted), axis=axis, keepdims=True)
 
-def dropout(X):
+def dropout(x):
     if not training:
-        return X
-    return X * rng.binomial(1, 1 - P_drop, X.shape) / (1 - P_drop)
+        return x
+    return x * rng.binomial(1, 1 - P_drop, x.shape) / (1 - P_drop)
 
-def layer_norm(X, gain, bias):
-    X_norm = (X - X.mean(-1, keepdims=True)) / (X.std(-1, keepdims=True) + eps)
-    return gain * X_norm + bias
+def layer_norm(x, gain, bias):
+    x_norm = (x - x.mean(-1, keepdims=True)) / (x.std(-1, keepdims=True) + eps)
+    return gain * x_norm + bias
 
 def subsequent_mask(n):
     return np.tril(np.ones((n, n), dtype=bool))
@@ -79,75 +79,76 @@ def multi_head_attention(Q, K, V, W_Q, W_K, W_V, W_O, mask=None):
              for W_Q_i, W_K_i, W_V_i in zip(W_Q, W_K, W_V)]
     return np.concatenate(heads, axis=-1) @ W_O
 
-def feed_forward(X, W_1, b_1, W_2, b_2):
-    return np.maximum(0, X @ W_1 + b_1) @ W_2 + b_2
+def ffn(x, W_1, b_1, W_2, b_2):
+    return np.maximum(0, x @ W_1 + b_1) @ W_2 + b_2
 
-def add_and_norm(X, sublayer_output, gain, bias):
-    X_residual = X + sublayer_output
-    return layer_norm(X_residual, gain, bias)
+def add_and_norm(x, sublayer_output, gain, bias):
+    x_residual = x + sublayer_output
+    return layer_norm(x_residual, gain, bias)
 
 def embed(ids):
     return E[ids] * np.sqrt(d_model)
 
-def output_probabilities(X):
-    logits = X @ E.T
+def output_probabilities(x):
+    logits = x @ E.T
     return softmax(logits)
 
 # 3. Layers
-def encoder_layer(X, W_Q_self, W_K_self, W_V_self, W_O_self, gain_self, bias_self,
-                  W_1, b_1, W_2, b_2, gain_ff, bias_ff):
-    attention = multi_head_attention(X, X, X, W_Q_self, W_K_self, W_V_self, W_O_self)
-    attention = dropout(attention)
-    X = add_and_norm(X, attention, gain_self, bias_self)
-    projected = feed_forward(X, W_1, b_1, W_2, b_2)
-    projected = dropout(projected)
-    X = add_and_norm(X, projected, gain_ff, bias_ff)
-    return X
+def encoder_layer(x, W_Q_self, W_K_self, W_V_self, W_O_self, gain_self, bias_self,
+                  W_1, b_1, W_2, b_2, gain_ffn, bias_ffn):
+    self_attention = multi_head_attention(x, x, x, W_Q_self, W_K_self, W_V_self, W_O_self)
+    self_attention = dropout(self_attention)
+    x = add_and_norm(x, self_attention, gain_self, bias_self)
+    feed_forward = ffn(x, W_1, b_1, W_2, b_2)
+    feed_forward = dropout(feed_forward)
+    x = add_and_norm(x, feed_forward, gain_ffn, bias_ffn)
+    return x
 
-def decoder_layer(X, z, W_Q_self, W_K_self, W_V_self, W_O_self, gain_self, bias_self,
-                  W_Q_cr, W_K_cr, W_V_cr, W_O_cr, gain_cr, bias_cr,
-                  W_1, b_1, W_2, b_2, gain_ff, bias_ff):
-    attention = multi_head_attention(X, X, X, W_Q_self, W_K_self, W_V_self, W_O_self,
-                                     subsequent_mask(len(X)))
-    attention = dropout(attention)
-    X = add_and_norm(X, attention, gain_self, bias_self)
-    cross_attention = multi_head_attention(X, z, z, W_Q_cr, W_K_cr, W_V_cr, W_O_cr)
+def decoder_layer(x, z, W_Q_self, W_K_self, W_V_self, W_O_self, gain_self, bias_self,
+                  W_Q_cross, W_K_cross, W_V_cross, W_O_cross, gain_cross, bias_cross,
+                  W_1, b_1, W_2, b_2, gain_ffn, bias_ffn):
+    self_attention = multi_head_attention(x, x, x, W_Q_self, W_K_self, W_V_self, W_O_self,
+                                          subsequent_mask(len(x)))
+    self_attention = dropout(self_attention)
+    x = add_and_norm(x, self_attention, gain_self, bias_self)
+    cross_attention = multi_head_attention(x, z, z, W_Q_cross, W_K_cross, W_V_cross, W_O_cross)
     cross_attention = dropout(cross_attention)
-    X = add_and_norm(X, cross_attention, gain_cr, bias_cr)
-    projected = feed_forward(X, W_1, b_1, W_2, b_2)
-    projected = dropout(projected)
-    X = add_and_norm(X, projected, gain_ff, bias_ff)
-    return X
+    x = add_and_norm(x, cross_attention, gain_cross, bias_cross)
+    feed_forward = ffn(x, W_1, b_1, W_2, b_2)
+    feed_forward = dropout(feed_forward)
+    x = add_and_norm(x, feed_forward, gain_ffn, bias_ffn)
+    return x
 
-def encoder(X):
-    for l in range(N):
-        X = encoder_layer(X, W_Q_self_enc[l], W_K_self_enc[l], W_V_self_enc[l], W_O_self_enc[l],
-                          gain_self_enc[l], bias_self_enc[l],
-                          W_1_enc[l], b_1_enc[l], W_2_enc[l], b_2_enc[l],
-                          gain_ff_enc[l], bias_ff_enc[l])
-    return X
+def encoder(x):
+    for layer in range(N):
+        x = encoder_layer(x, W_Q_self_enc[layer], W_K_self_enc[layer], W_V_self_enc[layer],
+                          W_O_self_enc[layer], gain_self_enc[layer], bias_self_enc[layer],
+                          W_1_enc[layer], b_1_enc[layer], W_2_enc[layer], b_2_enc[layer],
+                          gain_ffn_enc[layer], bias_ffn_enc[layer])
+    return x
 
-def decoder(X, z):
-    for l in range(N):
-        X = decoder_layer(X, z, W_Q_self_dec[l], W_K_self_dec[l], W_V_self_dec[l], W_O_self_dec[l],
-                          gain_self_dec[l], bias_self_dec[l],
-                          W_Q_cross[l], W_K_cross[l], W_V_cross[l], W_O_cross[l],
-                          gain_cross[l], bias_cross[l],
-                          W_1_dec[l], b_1_dec[l], W_2_dec[l], b_2_dec[l],
-                          gain_ff_dec[l], bias_ff_dec[l])
-    return X
+def decoder(x, z):
+    for layer in range(N):
+        x = decoder_layer(x, z, W_Q_self_dec[layer], W_K_self_dec[layer], W_V_self_dec[layer],
+                          W_O_self_dec[layer], gain_self_dec[layer], bias_self_dec[layer],
+                          W_Q_cross_dec[layer], W_K_cross_dec[layer], W_V_cross_dec[layer],
+                          W_O_cross_dec[layer], gain_cross_dec[layer], bias_cross_dec[layer],
+                          W_1_dec[layer], b_1_dec[layer], W_2_dec[layer], b_2_dec[layer],
+                          gain_ffn_dec[layer], bias_ffn_dec[layer])
+    return x
 
 # 4. Forward Pass
-ids, ids_target = rng.integers(0, v, size=n), rng.integers(0, v, size=n)
+ids_input = rng.integers(0, d_vocab, size=n)
+ids_output = rng.integers(0, d_vocab, size=n)
 PE = positional_encoding(n)
 
-X = embed(ids) + PE
-X = dropout(X)
-z = encoder(X)
+x = embed(ids_input) + PE
+x = dropout(x)
+z = encoder(x)
 
-Y = embed(ids_target) + PE
-Y = dropout(Y)
-Y_dec = decoder(Y, z)
-probabilities = output_probabilities(Y_dec)
+y = embed(ids_output) + PE
+y = dropout(y)
+y = decoder(y, z)
+probabilities = output_probabilities(y)
 
-print(z.shape, Y_dec.shape, probabilities.shape)
+print(z.shape, y.shape, probabilities.shape)
