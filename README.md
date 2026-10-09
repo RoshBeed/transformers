@@ -6,14 +6,6 @@ optimised form, so the `h` heads are `h` separate projections concatenated befor
 `W^O` and `Q`, `K` and `V` get their own matmuls, where an implementation built to
 run fast would fuse each into one matrix.
 
-```console
-python transformer.py
-(8, 64) (8, 64) (8, 32)
-```
-
-Encoder output, decoder output, and a distribution over the vocabulary for each
-position.
-
 [paper]: https://arxiv.org/abs/1706.03762
 
 ## Dropout
