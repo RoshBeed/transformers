@@ -96,28 +96,28 @@ def output_probabilities(x):
 # 3. Layers
 def encoder_layer(x, W_Q_self, W_K_self, W_V_self, W_O_self, gain_self, bias_self,
                   W_1, b_1, W_2, b_2, gain_ffn, bias_ffn):
-    self_attention = multi_head_attention(x, x, x, W_Q_self, W_K_self, W_V_self, W_O_self)
-    self_attention = dropout(self_attention)
-    x = add_and_norm(x, self_attention, gain_self, bias_self)
-    feed_forward = ffn(x, W_1, b_1, W_2, b_2)
-    feed_forward = dropout(feed_forward)
-    x = add_and_norm(x, feed_forward, gain_ffn, bias_ffn)
+    sublayer_output = multi_head_attention(x, x, x, W_Q_self, W_K_self, W_V_self, W_O_self)
+    sublayer_output = dropout(sublayer_output)
+    x = add_and_norm(x, sublayer_output, gain_self, bias_self)
+    sublayer_output = ffn(x, W_1, b_1, W_2, b_2)
+    sublayer_output = dropout(sublayer_output)
+    x = add_and_norm(x, sublayer_output, gain_ffn, bias_ffn)
     return x
 
-def decoder_layer(x, z, W_Q_self, W_K_self, W_V_self, W_O_self, gain_self, bias_self,
+def decoder_layer(y, z, W_Q_self, W_K_self, W_V_self, W_O_self, gain_self, bias_self,
                   W_Q_cross, W_K_cross, W_V_cross, W_O_cross, gain_cross, bias_cross,
                   W_1, b_1, W_2, b_2, gain_ffn, bias_ffn):
-    self_attention = multi_head_attention(x, x, x, W_Q_self, W_K_self, W_V_self, W_O_self,
-                                          subsequent_mask(len(x)))
-    self_attention = dropout(self_attention)
-    x = add_and_norm(x, self_attention, gain_self, bias_self)
-    cross_attention = multi_head_attention(x, z, z, W_Q_cross, W_K_cross, W_V_cross, W_O_cross)
-    cross_attention = dropout(cross_attention)
-    x = add_and_norm(x, cross_attention, gain_cross, bias_cross)
-    feed_forward = ffn(x, W_1, b_1, W_2, b_2)
-    feed_forward = dropout(feed_forward)
-    x = add_and_norm(x, feed_forward, gain_ffn, bias_ffn)
-    return x
+    sublayer_output = multi_head_attention(y, y, y, W_Q_self, W_K_self, W_V_self, W_O_self,
+                                           subsequent_mask(len(y)))
+    sublayer_output = dropout(sublayer_output)
+    y = add_and_norm(y, sublayer_output, gain_self, bias_self)
+    sublayer_output = multi_head_attention(y, z, z, W_Q_cross, W_K_cross, W_V_cross, W_O_cross)
+    sublayer_output = dropout(sublayer_output)
+    y = add_and_norm(y, sublayer_output, gain_cross, bias_cross)
+    sublayer_output = ffn(y, W_1, b_1, W_2, b_2)
+    sublayer_output = dropout(sublayer_output)
+    y = add_and_norm(y, sublayer_output, gain_ffn, bias_ffn)
+    return y
 
 def encoder(x):
     for layer in range(N):
@@ -127,15 +127,15 @@ def encoder(x):
                           gain_ffn_enc[layer], bias_ffn_enc[layer])
     return x
 
-def decoder(x, z):
+def decoder(y, z):
     for layer in range(N):
-        x = decoder_layer(x, z, W_Q_self_dec[layer], W_K_self_dec[layer], W_V_self_dec[layer],
+        y = decoder_layer(y, z, W_Q_self_dec[layer], W_K_self_dec[layer], W_V_self_dec[layer],
                           W_O_self_dec[layer], gain_self_dec[layer], bias_self_dec[layer],
                           W_Q_cross_dec[layer], W_K_cross_dec[layer], W_V_cross_dec[layer],
                           W_O_cross_dec[layer], gain_cross_dec[layer], bias_cross_dec[layer],
                           W_1_dec[layer], b_1_dec[layer], W_2_dec[layer], b_2_dec[layer],
                           gain_ffn_dec[layer], bias_ffn_dec[layer])
-    return x
+    return y
 
 # 4. Forward Pass
 ids_input = rng.integers(0, d_vocab, size=n)
