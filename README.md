@@ -45,11 +45,7 @@ dimension and no padding mask, which are only useful together.
 ## Running it
 
 ```shell
-uv venv --python 3.13 .venv
+uv venv
 uv pip install -r requirements.txt
 .venv/bin/python transformer.py
 ```
-
-numpy 2.5.3 is a floor rather than a preference — 2.0.2 against Apple Accelerate
-throws spurious divide-by-zero warnings out of every matmul, on finite inputs with
-finite results.
