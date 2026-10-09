@@ -38,14 +38,13 @@ x = add_and_norm(residual, x, gain_self, bias_self)
 
 ## Conventions
 
-Hyperparameters and weights are module-level variables, so `d_k` in the code is
-`d_k` in the paper. Weights are one array per name indexed by layer:
-`W_Q_self_enc[layer]` is that layer's query projections for encoder self-attention,
-shaped `(h, d_model, d_k)`.
+Hyperparameters and weights are plain variables, so `d_k` in the code is `d_k` in
+the paper. Weights are indexed by layer: `W_Q_self_enc[layer]` holds that layer's
+`h` query projections of `d_model × d_k` for encoder self-attention.
 
-There are no `Linear` or `ReLU` wrappers. `x @ W_1 + b_1` and `np.maximum(0, x)` are
-already the clearest way to write those, and wrapping them would hide which
-projections carry a bias (`W_1`, `W_2`) and which don't (`W_Q`, `W_K`, `W_V`, `W_O`).
+Nothing wraps the linear projections or the ReLU. Written out, it stays visible
+which projections carry a bias (`W_1`, `W_2`) and which don't (`W_Q`, `W_K`, `W_V`,
+`W_O`).
 
 ## Dropout
 
