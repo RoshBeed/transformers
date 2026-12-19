@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 
 import bert
+import clip
 import gpt
 import transformer
 
@@ -14,6 +15,26 @@ class ModelTests(unittest.TestCase):
         self.assertTrue(np.isfinite(probabilities).all())
         self.assertTrue(((probabilities >= 0) & (probabilities <= 1)).all())
         np.testing.assert_allclose(probabilities.sum(axis=-1), 1, atol=1e-12)
+
+    def test_clip_forward_pass(self):
+        self.assertEqual(clip.logits.shape, (8, 8))
+        self.assertEqual(clip.output_probabilities.shape, (1, 3))
+        self.assert_distribution(clip.output_probabilities)
+        self.assertTrue(np.isfinite(clip.loss))
+        self.assertAlmostEqual(clip.clip_loss(np.zeros((8, 8))), np.log(8))
+        self.assertAlmostEqual(clip.clip_loss(clip.logits.T), clip.loss)
+
+    def test_clip_cached_classifier(self):
+        texts = clip.text_features[:3]
+        classifier = clip.zero_shot_classifier(texts[:, None, :])
+        expected = clip.softmax(clip.clip(clip.image_features, texts))
+        np.testing.assert_allclose(clip.classify(clip.image_features, classifier), expected)
+        np.testing.assert_allclose(np.linalg.norm(clip.classifier, axis=0), 1)
+
+    def test_clip_causal_eot(self):
+        tokens = np.array([[49406, 10, 49407, 0], [49406, 10, 49407, 42]])
+        first, second = clip.text_encoder(tokens)
+        np.testing.assert_allclose(first, second, atol=1e-12)
 
     def test_forward_passes(self):
         self.assertEqual(transformer.output_probabilities.shape, (1, 37000))
