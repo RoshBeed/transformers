@@ -58,8 +58,9 @@ def gpt(inputs):
     return softmax(logits)
 ```
 
-**CLIP** uses a ViT-B/32 image encoder and a causal text Transformer. The
-paired forward pass scores eight images against eight texts and computes
+**CLIP** starts with random 768-dimensional image vectors and 512-dimensional
+text vectors representing pooled encoder outputs. It projects them into a shared
+512-dimensional space, scores eight images against eight texts and computes
 symmetric cross-entropy. For zero-shot classification, two prompt embeddings
 per class are averaged and normalised. The resulting classifier can be reused
 for new images. Random weights and synthetic inputs demonstrate shapes only.
