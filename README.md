@@ -1,7 +1,7 @@
 # transformer
 
-My NumPy implementations of [Transformer][paper], [BERT][bert-paper], and
-[GPT][gpt-paper].
+My NumPy implementations of [Transformer][paper], [BERT][bert-paper],
+[GPT][gpt-paper], and [CLIP][clip-paper].
 
 Each script initialises random weights and prints its output probability shapes:
 
@@ -9,6 +9,7 @@ Each script initialises random weights and prints its output probability shapes:
 uv run transformer.py
 uv run bert.py
 uv run gpt.py
+uv run clip.py
 ```
 
 **Transformer** predicts the next output token for sequence-to-sequence tasks
@@ -57,6 +58,29 @@ def gpt(inputs):
     return softmax(logits)
 ```
 
+**CLIP** uses a ViT-B/32 image encoder and a causal text Transformer. The
+paired forward pass scores eight images against eight texts and computes
+symmetric cross-entropy. For zero-shot classification, two prompt embeddings
+per class are averaged and normalised. The resulting classifier can be reused
+for new images. Random weights and synthetic inputs demonstrate shapes only.
+
+```python
+def clip(image_features, text_features):
+    I_e = image_projection(image_features)
+    T_e = text_projection(text_features)
+    return I_e @ T_e.T * logit_scale()
+
+def zero_shot_classifier(prompt_features):
+    # (classes, prompts per class, d_text) -> (d_e, classes)
+    embeddings = text_projection(prompt_features)
+    return l2_normalize(embeddings.mean(axis=1)).T
+
+def classify(image_features, classifier):
+    logits = image_projection(image_features) @ classifier * logit_scale()
+    return softmax(logits)
+```
+
+[clip-paper]: https://arxiv.org/abs/2103.00020
 [paper]: https://arxiv.org/abs/1706.03762
 [bert-paper]: https://arxiv.org/abs/1810.04805
 [gpt-paper]: https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf
