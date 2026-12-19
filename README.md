@@ -63,6 +63,8 @@ pairs. Both embeddings are L2-normalised, so the logits are cosine similarities
 scaled by a learned temperature. The image and text encoders are stand-ins: the
 inputs are their pooled output features.
 
+<img src="docs/figures/clip.svg" alt="CLIP pre-training with image and text encoders, linear projections, L2 normalisation, temperature-scaled cosine similarities and a symmetric cross-entropy loss" width="520">
+
 ```python
 def clip(image_features, text_features):
     I_e = image_projection(image_features)
