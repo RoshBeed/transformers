@@ -66,19 +66,19 @@ per class are averaged and normalised. The resulting classifier can be reused
 for new images. Random weights and synthetic inputs demonstrate shapes only.
 
 ```python
+def similarity(image_features, classifier):
+    images = l2_normalize(image_features @ w["W_i"])
+    scale = min(np.exp(w["t"]), hp["max_logit_scale"])
+    return images @ classifier * scale
+
 def clip(image_features, text_features):
-    I_e = image_projection(image_features)
-    T_e = text_projection(text_features)
-    return I_e @ T_e.T * logit_scale()
+    return similarity(image_features, text_projection(text_features).T)
 
 def zero_shot_classifier(prompt_features):
-    # (classes, prompts per class, d_text) -> (d_e, classes)
-    embeddings = text_projection(prompt_features)
-    return l2_normalize(embeddings.mean(axis=1)).T
+    return l2_normalize(text_projection(prompt_features).mean(axis=1)).T
 
 def classify(image_features, classifier):
-    logits = image_projection(image_features) @ classifier * logit_scale()
-    return softmax(logits)
+    return softmax(similarity(image_features, classifier))
 ```
 
 [clip-paper]: https://arxiv.org/abs/2103.00020
