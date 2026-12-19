@@ -31,10 +31,12 @@ class ModelTests(unittest.TestCase):
         np.testing.assert_allclose(clip.classify(clip.image_features, classifier), expected)
         np.testing.assert_allclose(np.linalg.norm(clip.classifier, axis=0), 1)
 
-    def test_clip_causal_eot(self):
-        tokens = np.array([[49406, 10, 49407, 0], [49406, 10, 49407, 42]])
-        first, second = clip.text_encoder(tokens)
-        np.testing.assert_allclose(first, second, atol=1e-12)
+    def test_clip_prompt_averaging(self):
+        prompts = clip.prompt_features
+        first = clip.text_projection(prompts[:, 0])
+        second = clip.text_projection(prompts[:, 1])
+        expected = clip.l2_normalize((first + second) / 2)
+        np.testing.assert_allclose(clip.classifier.T, expected)
 
     def test_forward_passes(self):
         self.assertEqual(transformer.output_probabilities.shape, (1, 37000))
