@@ -1,22 +1,45 @@
 # transformer
 
-My NumPy implementations of [Transformer][paper], [BERT][bert-paper],
-[GPT][gpt-paper], [CLIP][clip-paper], and [ALBEF][albef-paper].
+My NumPy implementations of well-known Transformer models. Each one is a single script
+that initialises random weights, runs a forward pass and prints its output shapes or losses.
 
-Each script initialises random weights and prints its output shapes or losses:
+## Contents
+
+| Model | Trained to | Script | Paper |
+| --- | --- | --- | --- |
+| [Transformer](#transformer-1) | Predict the next output token, e.g. for translation | [`transformer.py`](transformer.py) | [2017][paper] |
+| [BERT](#bert) | Fill in masked words and spot consecutive sentences | [`bert.py`](bert.py) | [2018][bert-paper] |
+| [GPT](#gpt) | Predict the next token | [`gpt.py`](gpt.py) | [2018][gpt-paper] |
+| [CLIP](#clip) | Match images with texts | [`clip.py`](clip.py) | [2021][clip-paper] |
+| [ALBEF](#albef) | Match images with texts, then fuse them | [`albef.py`](albef.py) | [2021][albef-paper] |
+
+## Usage
+
+Run any script with [uv](https://docs.astral.sh/uv/):
 
 ```shell
 uv run transformer.py
-uv run bert.py
-uv run gpt.py
-uv run clip.py
-uv run albef.py
 ```
 
-**Transformer** predicts the next output token for sequence-to-sequence tasks
-such as translation:
+Run the tests:
+
+```shell
+uv run python -m unittest discover -s tests
+```
+
+## Transformer
+
+Predicts the next output token for sequence-to-sequence tasks such as translation.
+
+<details>
+<summary>Diagram</summary>
 
 <img src="docs/figures/transformer.svg" alt="Transformer architecture with encoder, decoder, residual connections and positional encodings" width="707">
+
+</details>
+
+<details>
+<summary>Code</summary>
 
 ```python
 def transformer(inputs, outputs_shifted_right=np.array([hp["bos_id"]])):
@@ -31,9 +54,21 @@ def transformer(inputs, outputs_shifted_right=np.array([hp["bos_id"]])):
     return softmax(logits)
 ```
 
-**BERT** pre-training uses masked language modelling and next-sentence prediction:
+</details>
+
+## BERT
+
+Pre-training uses masked language modelling and next-sentence prediction.
+
+<details>
+<summary>Diagram</summary>
 
 <img src="docs/figures/bert.svg" alt="BERT architecture with an expanded encoder, residual connections and both pre-training heads" width="707">
+
+</details>
+
+<details>
+<summary>Code</summary>
 
 ```python
 def bert(inputs, segment_ids, masked_positions):
@@ -47,9 +82,21 @@ def bert(inputs, segment_ids, masked_positions):
     return masked_probabilities, next_sentence_probabilities
 ```
 
-**GPT** pre-training uses next-token prediction (causal language modelling):
+</details>
+
+## GPT
+
+Pre-training uses next-token prediction (causal language modelling).
+
+<details>
+<summary>Diagram</summary>
 
 <img src="docs/figures/gpt.svg" alt="GPT (2018) architecture with a causal decoder, residual connections and next-token prediction head" width="357">
+
+</details>
+
+<details>
+<summary>Code</summary>
 
 ```python
 def gpt(inputs):
@@ -59,12 +106,22 @@ def gpt(inputs):
     return softmax(logits)
 ```
 
-**CLIP** pre-training uses a symmetric contrastive loss over a batch of image–text
-pairs. Both embeddings are L2-normalised, so the logits are cosine similarities
-scaled by a learned temperature. The image and text encoders are stand-ins: the
-inputs are their pooled output features.
+</details>
+
+## CLIP
+
+Pre-training uses a symmetric contrastive loss over a batch of image–text pairs. The image
+and text encoders are stand-ins: the inputs are their pooled output features.
+
+<details>
+<summary>Diagram</summary>
 
 <img src="docs/figures/clip.svg" alt="CLIP pre-training with image and text encoders, linear projections, L2 normalisation, temperature-scaled cosine similarities and a symmetric cross-entropy loss" width="520">
+
+</details>
+
+<details>
+<summary>Code</summary>
 
 ```python
 def clip(image_features, text_features):
@@ -79,17 +136,30 @@ def clip_loss(logits):
     return (loss_i + loss_t) / 2
 ```
 
-**ALBEF** pre-training aligns images and texts with a contrastive loss, then fuses them
-with cross-attention for image-text matching and masked language modelling. In outline:
+</details>
+
+## ALBEF
+
+Pre-training aligns images and texts with a contrastive loss, then fuses them with
+cross-attention for image-text matching and masked language modelling. A momentum model, a
+moving average of the main one, provides soft targets.
+
+<details>
+<summary>Diagram</summary>
 
 <img src="docs/figures/albef-overview.svg" alt="ALBEF overview: a main model and a momentum model, each with image, text and fusion encoders, feeding the contrastive, masked-token and matching losses" width="862">
 
-In detail, with both models drawn in full. The momentum model has the same layers as the
-main model but its own weights:
+</details>
+
+<details>
+<summary>Detailed diagram</summary>
 
 <img src="docs/figures/albef-all-in-one.svg" alt="The whole ALBEF pre-training step in one diagram, with the main model and the momentum model side by side" width="1120">
 
-The script runs the whole training step except backpropagation:
+</details>
+
+<details>
+<summary>Code</summary>
 
 ```python
 def albef(images, captions):
@@ -104,16 +174,7 @@ def albef(images, captions):
     return loss_itc, loss_itm, loss_mlm
 ```
 
-- **Momentum model:** a second set of weights that runs the same forward pass and never
-  gets gradients. Each step moves it slightly towards the main model.
-- **Soft targets:** its predictions are mixed with the one-hot labels, so the contrastive
-  and masked-token losses are general cross-entropy, not just negative log likelihood.
-- **Queue:** its image and text vectors from earlier batches give the contrastive loss
-  more to compare against. Without the queue and the momentum model, this is CLIP's loss.
-- **Hard negatives:** the matching loss samples wrong pairs that score as similar.
-
-Without backpropagation the main weights never change, so here the momentum model stays
-equal to them.
+</details>
 
 [paper]: https://arxiv.org/abs/1706.03762
 [bert-paper]: https://arxiv.org/abs/1810.04805
