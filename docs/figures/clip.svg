@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="676" viewBox="0 0 520 676" role="img" aria-labelledby="title description">
+<title id="title">CLIP (2021): pre-training</title>
+<desc id="description">A batch of N image–text pairs. Each image and text passes through its encoder (a ViT and a Transformer; stand-ins in this repository, shown dashed), a linear projection into the shared embedding space and L2 normalisation. The N × N cosine similarities are scaled by a learned temperature, softmaxed along rows and columns, and the matching pairs on the diagonal give a symmetric cross-entropy loss.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#000"/></marker></defs>
+<rect width="520" height="676" fill="#fff"/>
+<text x="140" y="636" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="140" dy="0">Images</tspan>
+</text>
+<path d="M 140 608 L 140 580" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="60" y="536" width="160" height="44" rx="6" fill="#f3f3f4" stroke="#000" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="140" y="558.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="140" dy="-9">Image Encoder</tspan>
+<tspan x="140" dy="18">(ViT)</tspan>
+</text>
+<path d="M 140 536 L 140 508" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="60" y="480" width="160" height="28" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
+<text x="140" y="494.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="140" dy="0">Linear (W<tspan baseline-shift="sub" font-size="10">i</tspan>)</tspan>
+</text>
+<path d="M 140 480 L 140 452" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="60" y="424" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="140" y="438.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="140" dy="0">L2 Normalise</tspan>
+</text>
+<text x="380" y="636" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="380" dy="0">Texts</tspan>
+</text>
+<path d="M 380 608 L 380 580" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="300" y="536" width="160" height="44" rx="6" fill="#f3f3f4" stroke="#000" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="380" y="558.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="380" dy="-9">Text Encoder</tspan>
+<tspan x="380" dy="18">(Transformer)</tspan>
+</text>
+<path d="M 380 536 L 380 508" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="300" y="480" width="160" height="28" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
+<text x="380" y="494.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="380" dy="0">Linear (W<tspan baseline-shift="sub" font-size="10">t</tspan>)</tspan>
+</text>
+<path d="M 380 480 L 380 452" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="300" y="424" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="380" y="438.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="380" dy="0">L2 Normalise</tspan>
+</text>
+<rect x="180" y="324" width="160" height="44" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
+<text x="260" y="346.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="260" dy="-9">Cosine Similarity</tspan>
+<tspan x="260" dy="18">(N × N)</tspan>
+</text>
+<path d="M 140 424 L 140 350 Q 140 346 144 346 L 180 346" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 380 424 L 380 350 Q 380 346 376 346 L 340 346" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 260 324 L 260 296" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="180" y="252" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
+<text x="260" y="274.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="260" dy="-9">× exp(t)</tspan>
+<tspan x="260" dy="18">(learned temperature)</tspan>
+</text>
+<path d="M 260 252 L 260 224" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="180" y="180" width="160" height="44" rx="6" fill="#cce7cf" stroke="#000" stroke-width="1.6"/>
+<text x="260" y="202.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="260" dy="-9">Softmax</tspan>
+<tspan x="260" dy="18">(rows &amp; columns)</tspan>
+</text>
+<path d="M 260 180 L 260 152" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="180" y="108" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
+<text x="260" y="130.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="260" dy="-9">Symmetric</tspan>
+<tspan x="260" dy="18">Cross-Entropy</tspan>
+</text>
+<path d="M 260 108 L 260 80" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="260" y="52" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="260" dy="0">Contrastive loss</tspan>
+</text>
+</svg>

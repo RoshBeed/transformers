@@ -1,14 +1,15 @@
 # transformer
 
-My NumPy implementations of [Transformer][paper], [BERT][bert-paper], and
-[GPT][gpt-paper].
+My NumPy implementations of [Transformer][paper], [BERT][bert-paper],
+[GPT][gpt-paper], and [CLIP][clip-paper].
 
-Each script initialises random weights and prints its output probability shapes:
+Each script initialises random weights and prints its output shapes:
 
 ```shell
 uv run transformer.py
 uv run bert.py
 uv run gpt.py
+uv run clip.py
 ```
 
 **Transformer** predicts the next output token for sequence-to-sequence tasks
@@ -57,6 +58,27 @@ def gpt(inputs):
     return softmax(logits)
 ```
 
+**CLIP** pre-training uses a symmetric contrastive loss over a batch of image–text
+pairs. Both embeddings are L2-normalised, so the logits are cosine similarities
+scaled by a learned temperature. The image and text encoders are stand-ins: the
+inputs are their pooled output features.
+
+<img src="docs/figures/clip.svg" alt="CLIP pre-training with image and text encoders, linear projections, L2 normalisation, temperature-scaled cosine similarities and a symmetric cross-entropy loss" width="520">
+
+```python
+def clip(image_features, text_features):
+    I_e = image_projection(image_features)
+    T_e = text_projection(text_features)
+    return I_e @ T_e.T * logit_scale()
+
+def clip_loss(logits):
+    labels = np.arange(len(logits))
+    loss_i = -log_softmax(logits, axis=1)[labels, labels].mean()  # image -> text
+    loss_t = -log_softmax(logits, axis=0)[labels, labels].mean()  # text -> image
+    return (loss_i + loss_t) / 2
+```
+
 [paper]: https://arxiv.org/abs/1706.03762
 [bert-paper]: https://arxiv.org/abs/1810.04805
 [gpt-paper]: https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf
+[clip-paper]: https://arxiv.org/abs/2103.00020
