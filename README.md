@@ -72,6 +72,10 @@ model:
 
 <img src="docs/figures/albef-losses.svg" alt="ALBEF's contrastive, matching and masked-token losses, with the momentum model, queue and hard negative sampling" width="833">
 
+Everything in one diagram:
+
+<img src="docs/figures/albef-all-in-one.svg" alt="The whole ALBEF pre-training step in one diagram, from images and texts to the three losses" width="1120">
+
 The script runs the whole training step except backpropagation:
 
 ```python
