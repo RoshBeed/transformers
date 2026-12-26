@@ -61,7 +61,7 @@ def gpt(inputs):
 **ALBEF** aligns images and captions with a contrastive score, then fuses them with
 cross-attention for image-text matching and masked language modelling:
 
-<img src="docs/figures/albef.svg" alt="ALBEF architecture with image, text and fusion encoders, residual connections, a contrastive similarity branch and matching and masked-token heads" width="707">
+<img src="docs/figures/albef.svg" alt="ALBEF architecture with image, text and fusion encoders, residual connections, a contrastive similarity branch and matching and masked-token heads" width="833">
 
 ```python
 def albef(images, captions, masked_captions, masked_positions):
