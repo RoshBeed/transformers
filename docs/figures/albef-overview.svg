@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="444" viewBox="0 0 960 444" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="985" height="444" viewBox="0 0 985 444" role="img" aria-labelledby="title description">
 <title id="title">ALBEF (2021): overview</title>
 <desc id="description">The main model and the momentum model each have an image encoder and a text encoder that feed a fusion encoder. Both models feed the contrastive loss from their image and text encoders and the masked-token loss from their fusion encoders. The main model’s fusion encoder also feeds the matching loss.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#000"/></marker></defs>
-<rect width="960" height="444" fill="#fff"/>
-<rect x="10" y="10" width="370" height="424" rx="14" fill="#f3f3f4" stroke="#777" stroke-width="1.6" stroke-dasharray="7 6"/>
+<rect width="985" height="444" fill="#fff"/>
+<rect x="10" y="10" width="565" height="424" rx="14" fill="#f3f3f4" stroke="#777" stroke-width="1.6" stroke-dasharray="7 6"/>
 <text x="26" y="34" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#000">
 <tspan x="26" dy="0">Main Model</tspan>
 </text>
-<rect x="580" y="10" width="370" height="424" rx="14" fill="#f3f3f4" stroke="#777" stroke-width="1.6" stroke-dasharray="7 6"/>
-<text x="596" y="34" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#000">
-<tspan x="596" dy="0">Momentum Model</tspan>
+<rect x="605" y="10" width="370" height="424" rx="14" fill="#f3f3f4" stroke="#777" stroke-width="1.6" stroke-dasharray="7 6"/>
+<text x="621" y="34" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#000">
+<tspan x="621" dy="0">Momentum Model</tspan>
 </text>
 <rect x="25" y="320" width="160" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
 <text x="105" y="342.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
@@ -38,33 +38,33 @@
 </text>
 <path d="M 281 256 L 400 256" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M 275 164 L 400 164" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="595" y="320" width="160" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
-<text x="675" y="342.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="675" dy="-9">Image Encoder</tspan>
-<tspan x="675" dy="18">(ViT)</tspan>
+<rect x="620" y="320" width="160" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="342.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="-9">Image Encoder</tspan>
+<tspan x="700" dy="18">(ViT)</tspan>
 </text>
-<path d="M 675 392 L 675 364" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="675" y="410" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="675" dy="0">Images</tspan>
+<path d="M 700 392 L 700 364" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="700" y="410" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="0">Images</tspan>
 </text>
-<rect x="775" y="320" width="160" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
-<text x="855" y="342.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="855" dy="-9">Text Encoder</tspan>
-<tspan x="855" dy="18">(BERT 1–6)</tspan>
+<rect x="800" y="320" width="160" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="880" y="342.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="880" dy="-9">Text Encoder</tspan>
+<tspan x="880" dy="18">(BERT 1–6)</tspan>
 </text>
-<path d="M 855 392 L 855 364" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="855" y="410" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="855" dy="0">Texts</tspan>
+<path d="M 880 392 L 880 364" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="880" y="410" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="880" dy="0">Texts</tspan>
 </text>
-<path d="M 675 320 L 675 260 Q 675 256 679 256 L 851 256 Q 855 256 855 260 L 855 320" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M 765 256 L 765 186" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="685" y="142" width="160" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
-<text x="765" y="164.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="765" dy="-9">Fusion Encoder</tspan>
-<tspan x="765" dy="18">(BERT 7–12)</tspan>
+<path d="M 700 320 L 700 260 Q 700 256 704 256 L 876 256 Q 880 256 880 260 L 880 320" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 790 256 L 790 186" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="710" y="142" width="160" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="790" y="164.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="790" dy="-9">Fusion Encoder</tspan>
+<tspan x="790" dy="18">(BERT 7–12)</tspan>
 </text>
-<path d="M 679 256 L 560 256" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 685 164 L 560 164" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 704 256 L 560 256" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 710 164 L 560 164" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M 195 142 L 195 92" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <rect x="115" y="48" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
 <text x="195" y="70.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">

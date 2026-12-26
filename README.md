@@ -61,7 +61,7 @@ def gpt(inputs):
 **ALBEF** pre-training aligns images and texts with a contrastive loss, then fuses them
 with cross-attention for image-text matching and masked language modelling. In outline:
 
-<img src="docs/figures/albef-overview.svg" alt="ALBEF overview: a main model and a momentum model, each with image, text and fusion encoders, feeding the contrastive, masked-token and matching losses" width="840">
+<img src="docs/figures/albef-overview.svg" alt="ALBEF overview: a main model and a momentum model, each with image, text and fusion encoders, feeding the contrastive, masked-token and matching losses" width="862">
 
 In detail, with both models drawn in full. The momentum model has the same layers as the
 main model but its own weights:
