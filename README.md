@@ -72,11 +72,7 @@ model:
 
 <img src="docs/figures/albef-losses.svg" alt="ALBEF's contrastive, matching and masked-token losses, with the momentum model, queue and hard negative sampling" width="833">
 
-Everything in one diagram, with the momentum model as a shadow behind the main model:
-
-<img src="docs/figures/albef-all-in-one-shadow.svg" alt="The whole ALBEF pre-training step in one diagram, with the momentum model as a dashed shadow behind the main model" width="1120">
-
-The same, with the momentum model drawn out in full:
+Everything in one diagram. The momentum model has the same layers as the main model but its own weights, so both are drawn in full:
 
 <img src="docs/figures/albef-all-in-one.svg" alt="The whole ALBEF pre-training step in one diagram, with the main model and the momentum model side by side" width="1120">
 
