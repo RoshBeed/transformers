@@ -6,6 +6,7 @@ import numpy as np
 
 import albef
 import bert
+import clip
 import gpt
 import transformer
 
@@ -160,6 +161,25 @@ class ModelTests(unittest.TestCase):
         x = np.ones((8, 8))
         for model in (albef, bert, gpt, transformer):
             self.assertIs(model.dropout(x), x)
+
+    def test_clip_embeddings_are_unit_length(self):
+        for projection, features in ((clip.image_projection, clip.image_features),
+                                     (clip.text_projection, clip.text_features)):
+            np.testing.assert_allclose(np.linalg.norm(projection(features), axis=-1), 1)
+
+    def test_clip_logits_are_scaled_cosine_similarities(self):
+        self.assertEqual(clip.logits.shape, (clip.hp["N"], clip.hp["N"]))
+        self.assertTrue((np.abs(clip.logits) <= clip.logit_scale() + 1e-9).all())
+        # Without normalisation, rescaling the inputs would rescale the logits.
+        np.testing.assert_allclose(clip.clip(10 * clip.image_features, clip.text_features), clip.logits)
+
+    def test_clip_loss(self):
+        self.assertTrue(np.isfinite(clip.loss))
+        # With all-equal logits each pair is one of N equally likely choices.
+        self.assertAlmostEqual(clip.clip_loss(np.zeros((4, 4))), np.log(4))
+        self.assertLess(clip.clip_loss(100 * np.eye(4)), 1e-12)
+        logits = clip.rng.normal(size=(4, 4))
+        self.assertAlmostEqual(clip.clip_loss(logits), clip.clip_loss(logits.T))
 
 
 if __name__ == "__main__":
