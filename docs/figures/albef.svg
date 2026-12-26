@@ -1,376 +1,209 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1092" height="1556" viewBox="0 0 1092 1556" role="img" aria-labelledby="title description">
-<title id="title">ALBEF (2021): pre-training</title>
-<desc id="description">One pre-training step without backpropagation. A twelve-layer ViT image encoder normalises before each sublayer. A six-layer text encoder and a six-layer fusion encoder, together the twelve layers of BERT, normalise after each residual addition. The momentum model runs the same layers with weights that are a moving average of the main model's and receive no gradients. The main model's projected, L2-normalised CLS vectors are compared with the momentum model's vectors from this batch and from a queue of earlier batches. The similarities are divided by a learned temperature and softmaxed; the momentum model's own similarities, mixed with one-hot labels, are the soft targets of a symmetric cross-entropy loss. The same similarities choose hard negatives: wrong pairs that the fusion encoder must tell from the right ones in the matching loss. The image encoder supplies keys and values for cross-attention in the fusion encoder. Masked positions feed the masked language modelling head, whose targets are softened by the momentum model's predictions.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="1214" viewBox="0 0 952 1214" role="img" aria-labelledby="title description">
+<title id="title">ALBEF (2021): encoders</title>
+<desc id="description">A twelve-layer ViT image encoder normalises before each sublayer. A six-layer text encoder and a six-layer fusion encoder, together the twelve layers of BERT, normalise after each residual addition. The image encoder supplies the keys and values for cross-attention in the fusion encoder. The image and text CLS states go to the contrastive loss, the fused CLS state to the matching loss and the fused masked positions to the masked-token loss.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#000"/></marker></defs>
-<rect width="1092" height="1556" fill="#fff"/>
-<rect x="264" y="916" width="236" height="416" rx="12" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
-<text x="376" y="938" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="376" dy="-9">Image Encoder</tspan>
-<tspan x="376" dy="18">(ViT)</tspan>
-</text>
-<path d="M 252 916 H 240 V 1332 H 252" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<text x="216" y="1124.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000">
-<tspan x="216" dy="0">12×</tspan>
-</text>
-<rect x="284" y="1272" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="364" y="1286.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="364" dy="0">Layer Norm</tspan>
-</text>
-<rect x="284" y="1196" width="160" height="48" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
-<text x="364" y="1220.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="364" dy="-9">Multi-Head</tspan>
-<tspan x="364" dy="18">Attention</tspan>
-</text>
-<circle cx="364" cy="1156" r="12" fill="#fff" stroke="#000" stroke-width="1.6"/>
-<path d="M 358 1156 L 370 1156" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M 364 1150 L 364 1162" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<rect x="284" y="1084" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="364" y="1098.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="364" dy="0">Layer Norm</tspan>
-</text>
-<rect x="284" y="1012" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
-<text x="364" y="1034.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="364" dy="-9">Feed Forward</tspan>
-<tspan x="364" dy="18">(GELU)</tspan>
-</text>
-<circle cx="364" cy="972" r="12" fill="#fff" stroke="#000" stroke-width="1.6"/>
-<path d="M 358 972 L 370 972" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M 364 966 L 364 978" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M 364 1272 L 364 1244" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 364 1196 L 364 1168" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 364 1144 L 364 1112" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 364 1084 L 364 1056" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 364 1012 L 364 984" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 364 1316 L 476 1316 Q 480 1316 480 1312 L 480 1160 Q 480 1156 476 1156 L 376 1156" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 364 1128 L 476 1128 Q 480 1128 480 1124 L 480 976 Q 480 972 476 972 L 376 972" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="284" y="872" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="364" y="886.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="364" dy="0">Layer Norm</tspan>
-</text>
-<path d="M 364 960 L 364 900" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<circle cx="364" cy="1372" r="12" fill="#fff" stroke="#000" stroke-width="1.6"/>
-<path d="M 358 1372 L 370 1372" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M 364 1366 L 364 1378" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M 364 1360 L 364 1300" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="432" y="1350" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="512" y="1372.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="512" dy="-9">Learned Position</tspan>
-<tspan x="512" dy="18">Embedding</tspan>
-</text>
-<path d="M 432 1372 L 376 1372" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="284" y="1412" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="364" y="1434.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="364" dy="-9">Patch Embedding</tspan>
-<tspan x="364" dy="18">(+ [CLS])</tspan>
-</text>
-<path d="M 364 1412 L 364 1384" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 364 1484 L 364 1456" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="364" y="1512" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="364" dy="0">Images</tspan>
-</text>
-<rect x="740" y="968" width="236" height="308" rx="12" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
-<text x="852" y="990" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="852" dy="-9">Text Encoder</tspan>
-<tspan x="852" dy="18">(BERT 1–6)</tspan>
-</text>
-<path d="M 988 968 H 1000 V 1276 H 988" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<text x="1024" y="1122.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000">
-<tspan x="1024" dy="0">6×</tspan>
-</text>
-<rect x="760" y="1200" width="160" height="48" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="1224.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="-9">Multi-Head</tspan>
-<tspan x="840" dy="18">Attention</tspan>
-</text>
-<rect x="760" y="1144" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="1158.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="0">Add &amp; Norm</tspan>
-</text>
-<rect x="760" y="1072" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="1094.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="-9">Feed Forward</tspan>
-<tspan x="840" dy="18">(GELU)</tspan>
-</text>
-<rect x="760" y="1016" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="1030.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="0">Add &amp; Norm</tspan>
-</text>
-<path d="M 840 1200 L 840 1172" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 1144 L 840 1116" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 1072 L 840 1044" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 1262 L 952 1262 Q 956 1262 956 1258 L 956 1162 Q 956 1158 952 1158 L 920 1158" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 1130 L 952 1130 Q 956 1130 956 1126 L 956 1034 Q 956 1030 952 1030 L 920 1030" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="760" y="1304" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="1318.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="0">Layer Norm</tspan>
-</text>
-<path d="M 840 1304 L 840 1248" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<circle cx="840" cy="1372" r="12" fill="#fff" stroke="#000" stroke-width="1.6"/>
-<path d="M 834 1372 L 846 1372" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M 840 1366 L 840 1378" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M 840 1360 L 840 1332" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="612" y="1350" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="692" y="1372.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="692" dy="-9">Learned Position</tspan>
-<tspan x="692" dy="18">Embedding</tspan>
-</text>
-<path d="M 772 1372 L 828 1372" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="908" y="1350" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="988" y="1372.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="988" dy="-9">Segment</tspan>
-<tspan x="988" dy="18">Embedding</tspan>
-</text>
-<path d="M 908 1372 L 852 1372" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="760" y="1412" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="1434.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="-9">Token</tspan>
-<tspan x="840" dy="18">Embedding</tspan>
-</text>
-<path d="M 840 1412 L 840 1384" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 1484 L 840 1456" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="840" y="1512" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="-9">Texts</tspan>
-<tspan x="840" dy="18">(original and masked)</tspan>
-</text>
-<rect x="740" y="440" width="236" height="468" rx="12" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
-<text x="852" y="462" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="852" dy="-9">Fusion Encoder</tspan>
-<tspan x="852" dy="18">(BERT 7–12)</tspan>
-</text>
-<path d="M 988 440 H 1000 V 908 H 988" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<text x="1024" y="674.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000">
-<tspan x="1024" dy="0">6×</tspan>
-</text>
-<rect x="760" y="832" width="160" height="48" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="856.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="-9">Multi-Head</tspan>
-<tspan x="840" dy="18">Attention</tspan>
-</text>
-<rect x="760" y="776" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="790.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="0">Add &amp; Norm</tspan>
-</text>
-<rect x="760" y="672" width="160" height="48" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="696.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="-9">Multi-Head</tspan>
-<tspan x="840" dy="18">Cross-Attention</tspan>
-</text>
-<rect x="760" y="616" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="630.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="0">Add &amp; Norm</tspan>
-</text>
-<rect x="760" y="544" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="566.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="-9">Feed Forward</tspan>
-<tspan x="840" dy="18">(GELU)</tspan>
-</text>
-<rect x="760" y="488" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="840" y="502.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="840" dy="0">Add &amp; Norm</tspan>
-</text>
-<path d="M 840 1016 L 840 880" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 832 L 840 804" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 894 L 952 894 Q 956 894 956 890 L 956 794 Q 956 790 952 790 L 920 790" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 776 L 840 752 Q 840 748 844 748 L 892 748 Q 896 748 896 744 L 896 720" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="908" y="734" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="908" dy="0">Q</tspan>
-</text>
-<path d="M 840 672 L 840 644" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 762 L 952 762 Q 956 762 956 758 L 956 634 Q 956 630 952 630 L 920 630" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 616 L 840 588" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 544 L 840 516" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 602 L 952 602 Q 956 602 956 598 L 956 506 Q 956 502 952 502 L 920 502" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 364 872 L 364 800" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 364 844 L 596 844 A 8 8 0 0 1 612 844 L 696 844 Q 700 844 700 840 L 700 752 Q 700 748 704 748 L 828 748 Q 832 748 832 744 L 832 720" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 784 748 L 784 720" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="688" y="828" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="688" dy="0">K, V</tspan>
-</text>
-<path d="M 840 942 L 608 942 Q 604 942 604 938 L 604 800" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="350" y="822" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="350" dy="0">[CLS]</tspan>
-</text>
-<text x="618" y="904" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="618" dy="0">[CLS]</tspan>
-</text>
-<rect x="284" y="772" width="160" height="28" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
-<text x="364" y="786.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="364" dy="0">Linear (W<tspan baseline-shift="sub" font-size="10">i</tspan>)</tspan>
-</text>
-<path d="M 364 772 L 364 744" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="284" y="716" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="364" y="730.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="364" dy="0">L2 Normalise</tspan>
-</text>
-<rect x="524" y="772" width="160" height="28" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
-<text x="604" y="786.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="604" dy="0">Linear (W<tspan baseline-shift="sub" font-size="10">t</tspan>)</tspan>
-</text>
-<path d="M 604 772 L 604 744" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="524" y="716" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="604" y="730.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="604" dy="0">L2 Normalise</tspan>
-</text>
-<rect x="404" y="616" width="160" height="44" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
-<text x="484" y="638.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="484" dy="-9">Cosine Similarity</tspan>
-<tspan x="484" dy="18">(N × (N + Queue))</tspan>
-</text>
-<path d="M 364 716 L 364 642 Q 364 638 368 638 L 404 638" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 604 716 L 604 642 Q 604 638 600 638 L 564 638" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 484 616 L 484 588" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="404" y="544" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
-<text x="484" y="566.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="484" dy="-9">÷ τ</tspan>
-<tspan x="484" dy="18">(learned temperature)</tspan>
-</text>
-<path d="M 484 544 L 484 516" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="404" y="472" width="160" height="44" rx="6" fill="#cce7cf" stroke="#000" stroke-width="1.6"/>
-<text x="484" y="494.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="484" dy="-9">Softmax</tspan>
-<tspan x="484" dy="18">(rows &amp; columns)</tspan>
-</text>
-<path d="M 484 472 L 484 444" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="404" y="400" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="484" y="422.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="484" dy="-9">Symmetric</tspan>
-<tspan x="484" dy="18">Cross-Entropy</tspan>
-</text>
-<path d="M 484 400 L 484 372" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="484" y="344" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="484" dy="0">Contrastive loss</tspan>
-</text>
-<rect x="8" y="772" width="184" height="216" rx="12" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
-<text x="112" y="960" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="112" dy="-9">Momentum</tspan>
-<tspan x="112" dy="18">Model</tspan>
-</text>
-<rect x="20" y="896" width="160" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
-<text x="100" y="918.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="100" dy="-9">Image, Text and</tspan>
-<tspan x="100" dy="18">Fusion Encoders</tspan>
-</text>
-<path d="M 100 1016 L 100 940" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="100" y="1036" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="100" dy="0">Images, Texts</tspan>
-</text>
-<text x="100" y="1074" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="100" dy="-9">No gradients: moving</tspan>
-<tspan x="100" dy="18">average of main weights</tspan>
-</text>
-<rect x="20" y="844" width="160" height="28" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
-<text x="100" y="858.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="100" dy="0">Linear (W<tspan baseline-shift="sub" font-size="10">i</tspan>, W<tspan baseline-shift="sub" font-size="10">t</tspan>)</tspan>
-</text>
-<path d="M 100 896 L 100 872" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="20" y="788" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="100" y="802.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="100" dy="0">L2 Normalise</tspan>
-</text>
-<path d="M 100 844 L 100 816" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 100 788 L 100 756" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="20" y="712" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="100" y="734.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="100" dy="-9">+ Queue</tspan>
-<tspan x="100" dy="18">(earlier batches)</tspan>
-</text>
-<path d="M 100 712 L 100 660" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="20" y="616" width="160" height="44" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
-<text x="100" y="638.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="100" dy="-9">Cosine Similarity</tspan>
-<tspan x="100" dy="18">(N × (N + Queue))</tspan>
-</text>
-<path d="M 100 616 L 100 588" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="20" y="544" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
-<text x="100" y="566.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="100" dy="-9">÷ τ</tspan>
-<tspan x="100" dy="18">(learned temperature)</tspan>
-</text>
-<path d="M 100 544 L 100 516" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="20" y="472" width="160" height="44" rx="6" fill="#cce7cf" stroke="#000" stroke-width="1.6"/>
-<text x="100" y="494.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="100" dy="-9">Softmax</tspan>
-<tspan x="100" dy="18">(rows &amp; columns)</tspan>
-</text>
-<path d="M 100 472 L 100 444" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="20" y="400" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="100" y="422.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="100" dy="-9">Soft Targets</tspan>
-<tspan x="100" dy="18">(+ one-hot)</tspan>
-</text>
-<path d="M 180 422 L 208 422 A 8 8 0 0 1 224 422 L 404 422" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 100 684 L 208 684 A 8 8 0 0 1 224 684 L 356 684 A 8 8 0 0 1 372 684 L 480 684 Q 484 684 484 680 L 484 660" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 180 918 L 212 918 Q 216 918 216 914 L 216 122 Q 216 118 220 118 L 404 118" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="230" y="102" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="230" dy="0">Masked-token predictions</tspan>
-</text>
-<rect x="404" y="96" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="484" y="118.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="484" dy="-9">Soft Targets</tspan>
-<tspan x="484" dy="18">(+ one-hot)</tspan>
-</text>
-<path d="M 564 118 L 670 118" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="596" y="472" width="112" height="44" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
-<text x="652" y="494.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="652" dy="-9">Sample Hard</tspan>
-<tspan x="652" dy="18">Negatives</tspan>
-</text>
-<path d="M 564 494 L 596 494" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 708 494 L 740 494" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 488 L 840 420" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M 840 420 L 754 420 Q 750 420 750 416 L 750 364" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 840 420 L 926 420 Q 930 420 930 416 L 930 252" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="736" y="392" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="736" dy="0">Masked positions</tspan>
-</text>
-<text x="944" y="392" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="944" dy="0">[CLS]</tspan>
-</text>
-<rect x="670" y="336" width="160" height="28" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
-<text x="750" y="350.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="750" dy="0">Linear + GELU</tspan>
-</text>
-<path d="M 750 336 L 750 308" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="670" y="280" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
-<text x="750" y="294.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="750" dy="0">Layer Norm</tspan>
-</text>
-<path d="M 750 280 L 750 252" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="670" y="224" width="160" height="28" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
-<text x="750" y="238.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="750" dy="0">Linear</tspan>
-</text>
-<path d="M 750 224 L 750 196" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="670" y="168" width="160" height="28" rx="6" fill="#cce7cf" stroke="#000" stroke-width="1.6"/>
-<text x="750" y="182.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="750" dy="0">Softmax</tspan>
-</text>
-<path d="M 750 168 L 750 140" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="670" y="96" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="750" y="118.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="750" dy="0">Cross-Entropy</tspan>
-</text>
-<path d="M 750 96 L 750 68" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="750" y="40" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="750" dy="0">Masked-token loss</tspan>
-</text>
-<rect x="850" y="224" width="160" height="28" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
-<text x="930" y="238.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="930" dy="0">Linear</tspan>
-</text>
-<path d="M 930 224 L 930 196" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="850" y="168" width="160" height="28" rx="6" fill="#cce7cf" stroke="#000" stroke-width="1.6"/>
-<text x="930" y="182.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="930" dy="0">Softmax</tspan>
-</text>
-<path d="M 930 168 L 930 140" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="850" y="96" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
-<text x="930" y="118.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="930" dy="-9">Cross-Entropy</tspan>
-<tspan x="930" dy="18">(1 or 0)</tspan>
-</text>
-<path d="M 930 96 L 930 68" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<text x="930" y="40" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
-<tspan x="930" dy="0">Matching loss</tspan>
+<rect width="952" height="1214" fill="#fff"/>
+<rect x="124" y="580" width="236" height="416" rx="12" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
+<text x="236" y="602" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="236" dy="-9">Image Encoder</tspan>
+<tspan x="236" dy="18">(ViT)</tspan>
+</text>
+<path d="M 112 580 H 100 V 996 H 112" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="76" y="788.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000">
+<tspan x="76" dy="0">12×</tspan>
+</text>
+<rect x="144" y="936" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="224" y="950.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="224" dy="0">Layer Norm</tspan>
+</text>
+<rect x="144" y="860" width="160" height="48" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
+<text x="224" y="884.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="224" dy="-9">Multi-Head</tspan>
+<tspan x="224" dy="18">Attention</tspan>
+</text>
+<circle cx="224" cy="820" r="12" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<path d="M 218 820 L 230 820" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 224 814 L 224 826" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<rect x="144" y="748" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="224" y="762.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="224" dy="0">Layer Norm</tspan>
+</text>
+<rect x="144" y="676" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
+<text x="224" y="698.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="224" dy="-9">Feed Forward</tspan>
+<tspan x="224" dy="18">(GELU)</tspan>
+</text>
+<circle cx="224" cy="636" r="12" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<path d="M 218 636 L 230 636" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 224 630 L 224 642" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 224 936 L 224 908" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 224 860 L 224 832" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 224 808 L 224 776" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 224 748 L 224 720" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 224 676 L 224 648" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 224 980 L 336 980 Q 340 980 340 976 L 340 824 Q 340 820 336 820 L 236 820" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 224 792 L 336 792 Q 340 792 340 788 L 340 640 Q 340 636 336 636 L 236 636" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="144" y="536" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="224" y="550.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="224" dy="0">Layer Norm</tspan>
+</text>
+<path d="M 224 624 L 224 564" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<circle cx="224" cy="1036" r="12" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<path d="M 218 1036 L 230 1036" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 224 1030 L 224 1042" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 224 1024 L 224 964" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="292" y="1014" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
+<text x="372" y="1036.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="372" dy="-9">Learned Position</tspan>
+<tspan x="372" dy="18">Embedding</tspan>
+</text>
+<path d="M 292 1036 L 236 1036" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="144" y="1076" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
+<text x="224" y="1098.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="224" dy="-9">Patch Embedding</tspan>
+<tspan x="224" dy="18">(+ [CLS])</tspan>
+</text>
+<path d="M 224 1076 L 224 1048" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 224 1148 L 224 1120" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="224" y="1176" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="224" dy="0">Images</tspan>
+</text>
+<rect x="600" y="632" width="236" height="308" rx="12" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
+<text x="712" y="654" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="712" dy="-9">Text Encoder</tspan>
+<tspan x="712" dy="18">(BERT 1–6)</tspan>
+</text>
+<path d="M 848 632 H 860 V 940 H 848" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="884" y="786.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000">
+<tspan x="884" dy="0">6×</tspan>
+</text>
+<rect x="620" y="864" width="160" height="48" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="888.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="-9">Multi-Head</tspan>
+<tspan x="700" dy="18">Attention</tspan>
+</text>
+<rect x="620" y="808" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="822.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="0">Add &amp; Norm</tspan>
+</text>
+<rect x="620" y="736" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="758.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="-9">Feed Forward</tspan>
+<tspan x="700" dy="18">(GELU)</tspan>
+</text>
+<rect x="620" y="680" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="694.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="0">Add &amp; Norm</tspan>
+</text>
+<path d="M 700 864 L 700 836" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 808 L 700 780" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 736 L 700 708" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 926 L 812 926 Q 816 926 816 922 L 816 826 Q 816 822 812 822 L 780 822" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 794 L 812 794 Q 816 794 816 790 L 816 698 Q 816 694 812 694 L 780 694" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="620" y="968" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="982.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="0">Layer Norm</tspan>
+</text>
+<path d="M 700 968 L 700 912" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<circle cx="700" cy="1036" r="12" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<path d="M 694 1036 L 706 1036" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 700 1030 L 700 1042" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 700 1024 L 700 996" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="472" y="1014" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
+<text x="552" y="1036.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="552" dy="-9">Learned Position</tspan>
+<tspan x="552" dy="18">Embedding</tspan>
+</text>
+<path d="M 632 1036 L 688 1036" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="768" y="1014" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
+<text x="848" y="1036.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="848" dy="-9">Segment</tspan>
+<tspan x="848" dy="18">Embedding</tspan>
+</text>
+<path d="M 768 1036 L 712 1036" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="620" y="1076" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="1098.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="-9">Token</tspan>
+<tspan x="700" dy="18">Embedding</tspan>
+</text>
+<path d="M 700 1076 L 700 1048" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 1148 L 700 1120" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="700" y="1176" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="-9">Texts</tspan>
+<tspan x="700" dy="18">(original and masked)</tspan>
+</text>
+<rect x="600" y="104" width="236" height="468" rx="12" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
+<text x="712" y="126" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="712" dy="-9">Fusion Encoder</tspan>
+<tspan x="712" dy="18">(BERT 7–12)</tspan>
+</text>
+<path d="M 848 104 H 860 V 572 H 848" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="884" y="338.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000">
+<tspan x="884" dy="0">6×</tspan>
+</text>
+<rect x="620" y="496" width="160" height="48" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="520.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="-9">Multi-Head</tspan>
+<tspan x="700" dy="18">Attention</tspan>
+</text>
+<rect x="620" y="440" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="454.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="0">Add &amp; Norm</tspan>
+</text>
+<rect x="620" y="336" width="160" height="48" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="360.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="-9">Multi-Head</tspan>
+<tspan x="700" dy="18">Cross-Attention</tspan>
+</text>
+<rect x="620" y="280" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="294.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="0">Add &amp; Norm</tspan>
+</text>
+<rect x="620" y="208" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="230.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="-9">Feed Forward</tspan>
+<tspan x="700" dy="18">(GELU)</tspan>
+</text>
+<rect x="620" y="152" width="160" height="28" rx="6" fill="#f2f4c1" stroke="#000" stroke-width="1.6"/>
+<text x="700" y="166.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="700" dy="0">Add &amp; Norm</tspan>
+</text>
+<path d="M 700 680 L 700 544" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 496 L 700 468" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 558 L 812 558 Q 816 558 816 554 L 816 458 Q 816 454 812 454 L 780 454" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 440 L 700 416 Q 700 412 704 412 L 752 412 Q 756 412 756 408 L 756 384" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="768" y="398" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="768" dy="0">Q</tspan>
+</text>
+<path d="M 700 336 L 700 308" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 426 L 812 426 Q 816 426 816 422 L 816 298 Q 816 294 812 294 L 780 294" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 280 L 700 252" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 208 L 700 180" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 266 L 812 266 Q 816 266 816 262 L 816 170 Q 816 166 812 166 L 780 166" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 224 536 L 224 452" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="224" y="424" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="224" dy="-9">Image [CLS]</tspan>
+<tspan x="224" dy="18">for the contrastive loss</tspan>
+</text>
+<path d="M 224 496 L 556 496 Q 560 496 560 492 L 560 416 Q 560 412 564 412 L 688 412 Q 692 412 692 408 L 692 384" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 644 412 L 644 384" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="548" y="454" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="548" dy="0">K, V</tspan>
+</text>
+<path d="M 700 602 L 572 602" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="566" y="602" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="566" dy="-9">Text [CLS]</tspan>
+<tspan x="566" dy="18">for the contrastive loss</tspan>
+</text>
+<path d="M 700 152 L 700 84" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 700 84 L 614 84 Q 610 84 610 80 L 610 60" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 700 84 L 786 84 Q 790 84 790 80 L 790 60" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="610" y="32" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="610" dy="-9">Masked positions</tspan>
+<tspan x="610" dy="18">for the masked-token loss</tspan>
+</text>
+<text x="790" y="32" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="790" dy="-9">[CLS]</tspan>
+<tspan x="790" dy="18">for the matching loss</tspan>
 </text>
 </svg>
