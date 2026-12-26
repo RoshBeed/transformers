@@ -4,6 +4,7 @@ import unittest
 
 import numpy as np
 
+import albef
 import bert
 import gpt
 import transformer
@@ -62,6 +63,34 @@ class ModelTests(unittest.TestCase):
         b, _ = bert.bert(bert.inputs, np.ones(bert.hp["seq_len"], dtype=int), bert.masked_positions)
         self.assertFalse(np.allclose(a, b, rtol=1e-8, atol=1e-12))
 
+    def test_albef_forward_pass(self):
+        n = albef.hp["batch_size"]
+        self.assertEqual(albef.similarities.shape, (n, n))
+        self.assertEqual(albef.match_probabilities.shape, (n, 2))
+        self.assertEqual(albef.masked_probabilities.shape, (n, 1, 30522))
+        self.assert_distribution(albef.match_probabilities)
+        self.assert_distribution(albef.masked_probabilities)
+        # Cosine similarities, scaled up by the temperature.
+        self.assertTrue((np.abs(albef.similarities) <= 1 / albef.hp["temperature"] + 1e-9).all())
+
+    def test_albef_patches(self):
+        image = albef.images[0]
+        patches = albef.patches(image)
+        self.assertEqual(patches.shape, (256, 768))
+        # Patches run left to right, then top to bottom.
+        np.testing.assert_array_equal(patches[1], image[:, :16, 16:32].ravel())
+        np.testing.assert_array_equal(patches[16], image[:, 16:32, :16].ravel())
+
+    def test_albef_fusion_reads_the_image(self):
+        z = albef.image_encoder(albef.images[0])
+        self.assertEqual(z.shape, (257, 768))
+        y = albef.text_encoder(albef.captions[0])
+        fused = albef.fusion_encoder(y, z)
+        self.assertEqual(fused.shape, y.shape)
+        self.assertFalse(np.allclose(fused, albef.fusion_encoder(y, z[::-1] * 2), rtol=1e-8, atol=1e-12))
+        # Cross-attention has no image positions of its own, so patch order alone changes nothing.
+        np.testing.assert_allclose(fused, albef.fusion_encoder(y, z[::-1]), atol=1e-9)
+
     def test_heads_share_word_embeddings(self):
         x = gpt.token_embedding(gpt.inputs) + gpt.position_embedding(len(gpt.inputs))
         hidden = gpt.decoder(x)
@@ -84,7 +113,7 @@ class ModelTests(unittest.TestCase):
 
     def test_dropout_defaults_to_identity(self):
         x = np.ones((8, 8))
-        for model in (bert, gpt, transformer):
+        for model in (albef, bert, gpt, transformer):
             self.assertIs(model.dropout(x), x)
 
 
