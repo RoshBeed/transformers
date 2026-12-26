@@ -1,7 +1,7 @@
 [project]
 name = "transformer"
 version = "0.1.0"
-description = "NumPy forward passes for the Transformer, BERT, original GPT, and CLIP"
+description = "NumPy forward passes for the Transformer, BERT, original GPT, CLIP, and ALBEF"
 requires-python = ">=3.13"
 dependencies = ["numpy>=2.1"]
 
