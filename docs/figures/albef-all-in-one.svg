@@ -203,11 +203,11 @@
 </text>
 <path d="M 250 1384 L 250 1116 Q 250 1112 254 1112 L 411 1112 Q 415 1112 415 1108 L 415 1072" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="260" y="1098" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="260" dy="0">All patches</tspan>
+<tspan x="260" dy="0">[CLS] + patches</tspan>
 </text>
 <path d="M 660 1474 L 660 1116 Q 660 1112 656 1112 L 499 1112 Q 495 1112 495 1108 L 495 1072" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="650" y="1098" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="650" dy="0">All tokens</tspan>
+<tspan x="650" dy="0">[CLS] + tokens</tspan>
 </text>
 <path d="M 1060 1240 L 1060 1212" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="1060" y="1192" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
@@ -217,7 +217,7 @@
 <rect x="980" y="1028" width="160" height="44" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
 <text x="1060" y="1050.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
 <tspan x="1060" dy="-9">Sample Hard</tspan>
-<tspan x="1060" dy="18">Negatives</tspan>
+<tspan x="1060" dy="18">Negatives in Batch</tspan>
 </text>
 <path d="M 980 1050 L 535 1050" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <rect x="355" y="512" width="236" height="468" rx="12" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
@@ -272,16 +272,18 @@
 <path d="M 399 820 L 399 792" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="307" y="912" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
 <tspan x="307" dy="-9">K, V</tspan>
-<tspan x="307" dy="18">(patches)</tspan>
+<tspan x="307" dy="18">(image)</tspan>
 </text>
 <path d="M 455 560 L 455 492" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
 <path d="M 455 492 L 541 492 Q 545 492 545 488 L 545 436" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M 455 492 L 369 492 Q 365 492 365 488 L 365 324" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="351" y="464" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="351" dy="0">[CLS]</tspan>
+<tspan x="351" dy="-9">[CLS]</tspan>
+<tspan x="351" dy="18">(original texts)</tspan>
 </text>
 <text x="559" y="464" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="559" dy="0">Masked positions</tspan>
+<tspan x="559" dy="-9">Masked positions</tspan>
+<tspan x="559" dy="18">(masked texts)</tspan>
 </text>
 <rect x="465" y="408" width="160" height="28" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
 <text x="545" y="422.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
@@ -484,14 +486,19 @@
 <text x="1550" y="1614.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
 <tspan x="1550" dy="0">L2 Normalise</tspan>
 </text>
-<path d="M 1370 1600 L 1370 1572" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M 1550 1600 L 1550 1572" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="1290" y="1528" width="340" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
+<path d="M 1370 1600 L 1370 1590 Q 1370 1586 1374 1586 L 1546 1586 Q 1550 1586 1550 1590 L 1550 1600" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 1460 1586 L 1460 1572" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1380" y="1528" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
 <text x="1460" y="1550.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
 <tspan x="1460" dy="-9">+ Queue</tspan>
 <tspan x="1460" dy="18">(earlier batches)</tspan>
 </text>
 <path d="M 1460 1528 L 1460 1500" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1546 1586 L 1586 1586 Q 1590 1586 1590 1582 L 1590 1482 Q 1590 1478 1586 1478 L 1540 1478" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1600" y="1530" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="1600" dy="-9">This</tspan>
+<tspan x="1600" dy="18">batch</tspan>
+</text>
 <rect x="1380" y="1456" width="160" height="44" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
 <text x="1460" y="1478.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
 <tspan x="1460" dy="-9">Cosine Similarity</tspan>
@@ -501,7 +508,7 @@
 <rect x="1380" y="1384" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
 <text x="1460" y="1406.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
 <tspan x="1460" dy="-9">÷ τ</tspan>
-<tspan x="1460" dy="18">(learned temperature)</tspan>
+<tspan x="1460" dy="18">(same τ as main)</tspan>
 </text>
 <path d="M 1460 1384 L 1460 1356" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <rect x="1380" y="1312" width="160" height="44" rx="6" fill="#cce7cf" stroke="#000" stroke-width="1.6"/>
@@ -522,11 +529,11 @@
 </text>
 <path d="M 1845 1384 L 1845 1116 Q 1845 1112 1849 1112 L 2006 1112 Q 2010 1112 2010 1108 L 2010 1072" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="1855" y="1098" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="1855" dy="0">All patches</tspan>
+<tspan x="1855" dy="0">[CLS] + patches</tspan>
 </text>
 <path d="M 2255 1474 L 2255 1116 Q 2255 1112 2251 1112 L 2094 1112 Q 2090 1112 2090 1108 L 2090 1072" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="2245" y="1098" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="2245" dy="0">All tokens</tspan>
+<tspan x="2245" dy="0">[CLS] + tokens</tspan>
 </text>
 <rect x="1950" y="512" width="236" height="468" rx="12" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
 <text x="2062" y="534" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
@@ -580,11 +587,12 @@
 <path d="M 1994 820 L 1994 792" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="1902" y="912" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
 <tspan x="1902" dy="-9">K, V</tspan>
-<tspan x="1902" dy="18">(patches)</tspan>
+<tspan x="1902" dy="18">(image)</tspan>
 </text>
 <path d="M 2050 560 L 2050 436" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <text x="2064" y="464" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
-<tspan x="2064" dy="0">Masked positions</tspan>
+<tspan x="2064" dy="-9">Masked positions</tspan>
+<tspan x="2064" dy="18">(masked texts)</tspan>
 </text>
 <rect x="1970" y="408" width="160" height="28" rx="6" fill="#dbdfef" stroke="#000" stroke-width="1.6"/>
 <text x="2050" y="422.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
@@ -614,4 +622,7 @@
 <path d="M 1970 190 L 625 190" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M 1380 1262 L 1140 1262" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M 1460 1514 L 1264 1514 Q 1260 1514 1260 1510 L 1260 1482 Q 1260 1478 1256 1478 L 1140 1478" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1318" y="1500" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="1318" dy="0">Batch + queue</tspan>
+</text>
 </svg>
