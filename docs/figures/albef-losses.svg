@@ -50,7 +50,7 @@
 <rect x="180" y="340" width="160" height="44" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
 <text x="260" y="362.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
 <tspan x="260" dy="-9">Cosine Similarity</tspan>
-<tspan x="260" dy="18">(N × (N + Queue))</tspan>
+<tspan x="260" dy="18">(vs batch + queue)</tspan>
 </text>
 <path d="M 260 340 L 260 312" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <rect x="180" y="268" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
@@ -123,7 +123,7 @@
 <rect x="640" y="340" width="160" height="44" rx="6" fill="#ffe2bb" stroke="#000" stroke-width="1.6"/>
 <text x="720" y="362.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
 <tspan x="720" dy="-9">Cosine Similarity</tspan>
-<tspan x="720" dy="18">(N × (N + Queue))</tspan>
+<tspan x="720" dy="18">(vs batch + queue)</tspan>
 </text>
 <path d="M 720 340 L 720 312" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <rect x="640" y="268" width="160" height="44" rx="6" fill="#c2e8f7" stroke="#000" stroke-width="1.6"/>
@@ -145,6 +145,10 @@
 </text>
 <path d="M 640 146 L 340 146" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M 720 398 L 424 398 Q 420 398 420 394 L 420 366 Q 420 362 416 362 L 340 362" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="508" y="372" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="508" dy="-9">Momentum vectors,</tspan>
+<tspan x="508" dy="18">batch + queue</tspan>
+</text>
 <text x="512" y="188" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
 <tspan x="512" dy="0">Momentum Model</tspan>
 </text>

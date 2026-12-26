@@ -59,15 +59,20 @@ def gpt(inputs):
 ```
 
 **ALBEF** pre-training aligns images and texts with a contrastive loss, then fuses them
-with cross-attention for image-text matching and masked language modelling. It has three
-encoders:
+with cross-attention for image-text matching and masked language modelling. In outline:
+
+<img src="docs/figures/albef-overview.svg" alt="ALBEF overview: image and text encoders feed a contrastive loss and a fusion encoder, which feeds matching and masked-token losses, with soft targets from a momentum model" width="665">
+
+The three encoders in detail:
 
 <img src="docs/figures/albef.svg" alt="ALBEF architecture with an image encoder, a text encoder and a fusion encoder that reads the image through cross-attention" width="833">
 
-The script runs the whole training step except backpropagation. The three losses use those
-encoders, and two of them also use the momentum model:
+The three losses in detail. The contrastive and masked-token losses also use the momentum
+model:
 
 <img src="docs/figures/albef-losses.svg" alt="ALBEF's contrastive, matching and masked-token losses, with the momentum model, queue and hard negative sampling" width="833">
+
+The script runs the whole training step except backpropagation:
 
 ```python
 def albef(images, captions):

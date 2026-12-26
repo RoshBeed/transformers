@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="552" viewBox="0 0 760 552" role="img" aria-labelledby="title description">
+<title id="title">ALBEF (2021): overview</title>
+<desc id="description">The image and text encoders feed the contrastive loss with their CLS vectors and the fusion encoder with all their vectors. The contrastive scores pick hard negatives for the fusion encoder, whose outputs feed the matching loss and the masked-token loss. The momentum model, with its queue of earlier vectors, supplies soft targets for the contrastive and masked-token losses and the vectors that the contrastive loss compares against.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#000"/></marker></defs>
+<rect width="760" height="552" fill="#fff"/>
+<rect x="60" y="424" width="160" height="44" rx="6" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
+<text x="140" y="446.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="140" dy="-9">Image Encoder</tspan>
+<tspan x="140" dy="18">(ViT)</tspan>
+</text>
+<path d="M 140 496 L 140 468" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="140" y="520" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="140" dy="0">Images</tspan>
+</text>
+<rect x="300" y="424" width="160" height="44" rx="6" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
+<text x="380" y="446.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="380" dy="-9">Momentum Model</tspan>
+<tspan x="380" dy="18">(+ queue)</tspan>
+</text>
+<path d="M 380 496 L 380 468" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="380" y="520" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="380" dy="0">Images, Texts</tspan>
+</text>
+<rect x="540" y="424" width="160" height="44" rx="6" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
+<text x="620" y="446.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="620" dy="-9">Text Encoder</tspan>
+<tspan x="620" dy="18">(BERT 1–6)</tspan>
+</text>
+<path d="M 620 496 L 620 468" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="620" y="520" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="620" dy="0">Texts</tspan>
+</text>
+<path d="M 140 424 L 140 228 Q 140 224 144 224 L 300 224" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 620 424 L 620 228 Q 620 224 616 224 L 460 224" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 140 334 L 300 334" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 620 334 L 460 334" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="220.0" y="320" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="220.0" dy="0">[CLS]</tspan>
+</text>
+<text x="540.0" y="320" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="540.0" dy="0">[CLS]</tspan>
+</text>
+<text x="220.0" y="210" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="220.0" dy="0">All patches</tspan>
+</text>
+<text x="540.0" y="210" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="540.0" dy="0">All tokens</tspan>
+</text>
+<rect x="300" y="312" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
+<text x="380" y="334.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="380" dy="-9">1. Contrastive</tspan>
+<tspan x="380" dy="18">Loss</tspan>
+</text>
+<path d="M 380 424 L 380 356" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="392" y="390" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="392" dy="0">Soft targets and vectors</tspan>
+</text>
+<path d="M 380 312 L 380 246" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="392" y="279" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="392" dy="0">Hard negatives</tspan>
+</text>
+<rect x="300" y="202" width="160" height="44" rx="6" fill="#f3f3f4" stroke="#000" stroke-width="1.6"/>
+<text x="380" y="224.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="380" dy="-9">Fusion Encoder</tspan>
+<tspan x="380" dy="18">(BERT 7–12)</tspan>
+</text>
+<path d="M 380 202 L 380 136" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 380 136 L 284 136 Q 280 136 280 132 L 280 68" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 380 136 L 476 136 Q 480 136 480 132 L 480 68" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="268" y="112" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="268" dy="0">[CLS]</tspan>
+</text>
+<text x="492" y="112" text-anchor="start" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="492" dy="0">Masked positions</tspan>
+</text>
+<rect x="200" y="24" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
+<text x="280" y="46.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="280" dy="-9">2. Matching</tspan>
+<tspan x="280" dy="18">Loss</tspan>
+</text>
+<rect x="400" y="24" width="160" height="44" rx="6" fill="#fce0e1" stroke="#000" stroke-width="1.6"/>
+<text x="480" y="46.0" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000">
+<tspan x="480" dy="-9">3. Masked-Token</tspan>
+<tspan x="480" dy="18">Loss</tspan>
+</text>
+<text x="664" y="46" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000">
+<tspan x="664" dy="-9">Soft targets from the</tspan>
+<tspan x="664" dy="18">Momentum Model</tspan>
+</text>
+<path d="M 600 46 L 560 46" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+</svg>
