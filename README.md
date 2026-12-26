@@ -3,7 +3,7 @@
 My NumPy implementations of [Transformer][paper], [BERT][bert-paper],
 [GPT][gpt-paper], and [ALBEF][albef-paper].
 
-Each script initialises random weights and prints its output shapes:
+Each script initialises random weights and prints its output shapes or losses:
 
 ```shell
 uv run transformer.py
@@ -58,31 +58,35 @@ def gpt(inputs):
     return softmax(logits)
 ```
 
-**ALBEF** aligns images and captions with a contrastive score, then fuses them with
-cross-attention for image-text matching and masked language modelling:
+**ALBEF** pre-training aligns images and texts with a contrastive loss, then fuses them
+with cross-attention for image-text matching and masked language modelling. The script
+runs the whole training step except backpropagation:
 
-<img src="docs/figures/albef.svg" alt="ALBEF architecture with image, text and fusion encoders, residual connections, a contrastive similarity branch and matching and masked-token heads" width="833">
+<img src="docs/figures/albef.svg" alt="ALBEF pre-training with image, text and fusion encoders, a momentum model, a queue, hard negative sampling and the contrastive, matching and masked-token losses" width="920">
 
 ```python
-def albef(images, captions, masked_captions, masked_positions):
-    z = np.stack([image_encoder(image) for image in images])
-    y = np.stack([text_encoder(caption) for caption in captions])
+def albef(images, captions):
+    z, y, I_e, T_e = align(images, captions)
+    momentum_update()
+    z_m, _, I_m, T_m = momentum_model(align, images, captions)
 
-    # Align: compare every image with every caption, using only their [CLS] vectors.
-    similarities = image_projection(z[:, 0]) @ text_projection(y[:, 0]).T / w["temperature"]
-
-    # Fuse: caption i reads image i.
-    fused = np.stack([fusion_encoder(y_i, z_i) for y_i, z_i in zip(y, z)])
-    match_probabilities = image_text_matching(fused[:, 0])
-
-    # The masked captions need their own pass through both text stages.
-    fused = np.stack([fusion_encoder(text_encoder(caption), z_i) for caption, z_i in zip(masked_captions, z)])
-    masked_probabilities = masked_lm(fused[:, masked_positions])
-    return similarities, match_probabilities, masked_probabilities
+    loss_itc, similarities_i, similarities_t = contrastive_loss(I_e, T_e, I_m, T_m)
+    update_queue(I_m, T_m)
+    loss_itm = matching_loss(y, z, similarities_i, similarities_t)
+    loss_mlm = masked_lm_loss(captions, z, z_m)
+    return loss_itc, loss_itm, loss_mlm
 ```
 
-This is the forward pass only. The losses, hard negatives, queue and momentum model
-belong to training and are left out.
+- **Momentum model:** a second set of weights that runs the same forward pass and never
+  gets gradients. Each step moves it slightly towards the main model.
+- **Soft targets:** its predictions are mixed with the one-hot labels, so the contrastive
+  and masked-token losses are general cross-entropy, not just negative log likelihood.
+- **Queue:** its image and text vectors from earlier batches give the contrastive loss
+  more to compare against. Without the queue and the momentum model, this is CLIP's loss.
+- **Hard negatives:** the matching loss samples wrong pairs that score as similar.
+
+Without backpropagation the main weights never change, so here the momentum model stays
+equal to them.
 
 [paper]: https://arxiv.org/abs/1706.03762
 [bert-paper]: https://arxiv.org/abs/1810.04805

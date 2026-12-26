@@ -63,15 +63,60 @@ class ModelTests(unittest.TestCase):
         b, _ = bert.bert(bert.inputs, np.ones(bert.hp["seq_len"], dtype=int), bert.masked_positions)
         self.assertFalse(np.allclose(a, b, rtol=1e-8, atol=1e-12))
 
-    def test_albef_forward_pass(self):
-        n = albef.hp["batch_size"]
-        self.assertEqual(albef.similarities.shape, (n, n))
-        self.assertEqual(albef.match_probabilities.shape, (n, 2))
-        self.assertEqual(albef.masked_probabilities.shape, (n, 1, 30522))
-        self.assert_distribution(albef.match_probabilities)
-        self.assert_distribution(albef.masked_probabilities)
-        # Cosine similarities, scaled up by the temperature.
-        self.assertTrue((np.abs(albef.similarities) <= 1 / albef.hp["temperature"] + 1e-9).all())
+    def test_albef_losses(self):
+        for loss in (albef.loss_itc, albef.loss_itm, albef.loss_mlm):
+            self.assertTrue(np.isfinite(loss) and loss > 0)
+        # A one-hot target leaves the negative log likelihood; a soft one uses every score.
+        logits = np.array([[2.0, 1.0, 0.0]])
+        log_p = albef.log_softmax(logits, axis=1)[0]
+        self.assertAlmostEqual(albef.cross_entropy(np.array([[1, 0, 0]]), logits), -log_p[0])
+        self.assertAlmostEqual(albef.cross_entropy(np.array([[0.7, 0.2, 0.1]]), logits), -log_p @ [0.7, 0.2, 0.1])
+
+    def test_albef_soft_targets(self):
+        one_hot = np.eye(3, 5)
+        targets = albef.soft_targets(one_hot, np.random.default_rng(0).normal(size=(3, 5)))
+        np.testing.assert_allclose(targets.sum(axis=1), 1)
+        self.assertTrue((targets > 0).all())
+        np.testing.assert_array_equal(targets.argmax(axis=1), np.arange(3))
+
+    def test_albef_queue(self):
+        size, d = albef.hp["queue_size"], albef.hp["d_e"]
+        self.assertEqual(albef.queue_i.shape, (size, d))
+        saved = albef.queue_i, albef.queue_t
+        new = np.ones((2, d))
+        albef.update_queue(new, new)
+        np.testing.assert_array_equal(albef.queue_i[:2], new)
+        np.testing.assert_array_equal(albef.queue_i[2:], saved[0][:-2])
+        albef.queue_i, albef.queue_t = saved
+
+    def test_albef_momentum_model(self):
+        # It has only ever seen the main weights, so it gives the main model's vectors.
+        caption = albef.captions[0]
+        main = albef.text_encoder(caption)
+        np.testing.assert_allclose(albef.momentum_model(albef.text_encoder, caption), main)
+        # Its own weights drive it, and the main weights are back in place afterwards.
+        w, E = albef.w, albef.w_m["E"]
+        albef.w_m["E"] = E[::-1]
+        self.assertFalse(np.allclose(albef.momentum_model(albef.text_encoder, caption), main))
+        albef.w_m["E"] = E
+        self.assertIs(albef.w, w)
+        self.assertNotIn("W_itm", albef.w_m)
+
+    def test_albef_masking(self):
+        captions = np.full((400, 50), 5000)
+        captions[:, 0] = albef.hp["cls_id"]
+        masked_captions, masked = albef.mask_tokens(captions)
+        self.assertFalse(masked[:, 0].any())
+        np.testing.assert_array_equal(masked_captions[~masked], captions[~masked])
+        self.assertAlmostEqual(masked[:, 1:].mean(), 0.15, delta=0.02)
+        self.assertAlmostEqual((masked_captions[masked] == albef.hp["mask_id"]).mean(), 0.8, delta=0.05)
+        self.assertAlmostEqual((masked_captions[masked] == 5000).mean(), 0.1, delta=0.05)
+
+    def test_albef_hard_negatives(self):
+        similarities = np.array([[9.0, 5.0, 0.0], [0.0, 9.0, 5.0], [5.0, 0.0, 9.0]])
+        picks = np.array([albef.sample_hard_negatives(similarities) for _ in range(500)])
+        self.assertFalse((picks == np.arange(3)).any())
+        self.assertTrue(((picks == [1, 2, 0]).mean(axis=0) > 0.95).all())
 
     def test_albef_patches(self):
         image = albef.images[0]

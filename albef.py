@@ -4,11 +4,16 @@ rng = np.random.default_rng()
 
 # 1. Dimensions & Parameters
 hp = {
-    "batch_size": 2,
+    "batch_size": 3,
+    "steps": 3,
+    "seq_len": 8,
     "image_size": 256,
     "patch_size": 16,
     "channels": 3,
     "d_vocab": 30522,
+    "cls_id": 101,
+    "sep_id": 102,
+    "mask_id": 103,
     "d_model": 768,
     "d_e": 256,
     "h": 12,
@@ -17,6 +22,10 @@ hp = {
     "N_fusion": 6,
     "max_positions": 512,
     "temperature": 0.07,
+    "queue_size": 6,  # 65536 in the paper
+    "momentum": 0.995,
+    "alpha": 0.4,
+    "P_mask": 0.15,
     "P_drop": 0.1,
     "eps_image": 1e-06,
     "eps_text": 1e-12,
@@ -84,11 +93,27 @@ w["W_mlm"], w["b_mlm"] = init_weight(hp["d_model"], hp["d_model"]), np.zeros(hp[
 init_layer_norm("mlm")
 w["b_vocab"] = np.zeros(hp["d_vocab"])
 
+# Momentum model: a second set of weights that starts as a copy and never gets gradients.
+# The temperature and the matching head have no momentum version.
+w_m = {name: weight for name, weight in w.items() if name not in ("temperature", "W_itm", "b_itm")}
+
+# Queue: the momentum model's image and text vectors from earlier batches, newest first.
+# ALBEF starts with a queue full of random vectors; here it starts empty and fills up.
+queue_i, queue_t = np.empty((0, hp["d_e"])), np.empty((0, hp["d_e"]))
+
 # 2. Helpers
-def softmax(x):
-    x_shifted = x - np.max(x, axis=-1, keepdims=True)
+def softmax(x, axis=-1):
+    x_shifted = x - np.max(x, axis=axis, keepdims=True)
     exp_scores = np.exp(x_shifted)
-    return exp_scores / exp_scores.sum(axis=-1, keepdims=True)
+    return exp_scores / exp_scores.sum(axis=axis, keepdims=True)
+
+def log_softmax(x, axis):
+    x_shifted = x - np.max(x, axis=axis, keepdims=True)
+    return x_shifted - np.log(np.exp(x_shifted).sum(axis=axis, keepdims=True))
+
+def cross_entropy(targets, logits, axis=-1):
+    # With a one-hot target only one term survives, and this is the negative log likelihood.
+    return -(targets * log_softmax(logits, axis)).sum(axis=axis).mean()
 
 def dropout(x):
     if not hp["training"]:
@@ -96,7 +121,12 @@ def dropout(x):
     return x * rng.binomial(1, 1 - hp["P_drop"], x.shape) / (1 - hp["P_drop"])
 
 def gelu(x):
-    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x**3)))
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2 / np.pi) * (x + 0.044715 * x * x * x)))
+
+def soft_targets(one_hot, momentum_logits, axis=-1):
+    # Mix the true label with what the momentum model predicts.
+    # Training raises alpha from 0 to 0.4 over the first epoch.
+    return (1 - hp["alpha"]) * one_hot + hp["alpha"] * softmax(momentum_logits, axis)
 
 def l2_normalize(x):
     return x / np.linalg.norm(x, axis=-1, keepdims=True)
@@ -156,12 +186,30 @@ def text_projection(y_cls):
     return l2_normalize(y_cls @ w["W_t"] + w["b_t"])
 
 def image_text_matching(y_cls):
-    return softmax(y_cls @ w["W_itm"] + w["b_itm"])
+    return y_cls @ w["W_itm"] + w["b_itm"]
 
 def masked_lm(y):
     y = gelu(y @ w["W_mlm"] + w["b_mlm"])
     y = layer_norm(y, "mlm")
-    return softmax(y @ w["E"].T + w["b_vocab"])
+    return y @ w["E"].T + w["b_vocab"]
+
+def mask_tokens(captions):
+    # Pick 15% of the tokens, never [CLS]. Of those, 80% become [MASK], 10% become a
+    # random token and 10% stay as they are. The model has to predict all of them.
+    masked = np.zeros(captions.shape, dtype=bool)
+    while not masked.any():  # a batch this small can end up with none
+        masked = (rng.random(captions.shape) < hp["P_mask"]) & (captions != hp["cls_id"])
+    action = rng.random(captions.shape)
+    random_tokens = rng.integers(0, hp["d_vocab"], captions.shape)
+    masked_captions = np.where(masked & (action < 0.8), hp["mask_id"], captions)
+    masked_captions = np.where(masked & (action >= 0.9), random_tokens, masked_captions)
+    return masked_captions, masked
+
+def sample_hard_negatives(similarities):
+    # One wrong column per row. The more similar it is, the more likely it gets picked.
+    weights = softmax(similarities)
+    np.fill_diagonal(weights, 0)
+    return [rng.choice(len(row), p=row / row.sum()) for row in weights]
 
 # 3. Layers
 def image_encoder_layer(x, layer):
@@ -223,32 +271,88 @@ def fusion_encoder(y, z):
         y = fusion_encoder_layer(y, z, layer)
     return y
 
-def albef(images, captions, masked_captions, masked_positions):
+def align(images, captions):
     z = np.stack([image_encoder(image) for image in images])
     y = np.stack([text_encoder(caption) for caption in captions])
+    return z, y, image_projection(z[:, 0]), text_projection(y[:, 0])
 
-    # Align: compare every image with every caption, using only their [CLS] vectors.
-    similarities = image_projection(z[:, 0]) @ text_projection(y[:, 0]).T / w["temperature"]
+def fuse(y, z):
+    return np.stack([fusion_encoder(y_i, z_i) for y_i, z_i in zip(y, z)])
 
-    # Fuse: caption i reads image i.
-    fused = np.stack([fusion_encoder(y_i, z_i) for y_i, z_i in zip(y, z)])
-    match_probabilities = image_text_matching(fused[:, 0])
+def predict_masked(masked_captions, masked, z):
+    y = np.stack([text_encoder(caption) for caption in masked_captions])
+    return masked_lm(fuse(y, z)[masked])
 
-    # The masked captions need their own pass through both text stages.
-    fused = np.stack([fusion_encoder(text_encoder(caption), z_i) for caption, z_i in zip(masked_captions, z)])
-    masked_probabilities = masked_lm(fused[:, masked_positions])
-    return similarities, match_probabilities, masked_probabilities
+def momentum_model(forward, *inputs):
+    # The same forward pass, run with the momentum weights.
+    global w
+    w_main, w = w, w_m
+    outputs = forward(*inputs)
+    w = w_main
+    return outputs
+
+def momentum_update():
+    # An exponential moving average of the main weights. Backpropagation is left out here,
+    # so the main weights never change and this has nothing to follow.
+    for name in w_m:
+        w_m[name] = hp["momentum"] * w_m[name] + (1 - hp["momentum"]) * w[name]
+
+def update_queue(I_m, T_m):
+    # Add this batch and drop the oldest.
+    global queue_i, queue_t
+    queue_i = np.concatenate([I_m, queue_i])[:hp["queue_size"]]
+    queue_t = np.concatenate([T_m, queue_t])[:hp["queue_size"]]
+
+def contrastive_loss(I_e, T_e, I_m, T_m):
+    # Compare each main vector with the momentum vectors of this batch and of the queue.
+    I_all, T_all = np.concatenate([I_m, queue_i]), np.concatenate([T_m, queue_t])
+    logits_i = I_e @ T_all.T / w["temperature"]  # image -> text: a row per image
+    logits_t = I_all @ T_e.T / w["temperature"]  # text -> image: a column per text
+
+    # Pair i is the positive. The momentum model scores the same pairs to soften that.
+    N, M = logits_i.shape
+    targets_i = soft_targets(np.eye(N, M), I_m @ T_all.T / w["temperature"], axis=1)
+    targets_t = soft_targets(np.eye(M, N), I_all @ T_m.T / w["temperature"], axis=0)
+    loss = (cross_entropy(targets_i, logits_i, axis=1) + cross_entropy(targets_t, logits_t, axis=0)) / 2
+    return loss, logits_i[:, :N], logits_t[:N]
+
+def matching_loss(y, z, similarities_i, similarities_t):
+    # Each right pair, each caption with a wrong image, and each image with a wrong caption.
+    N = len(y)
+    wrong_texts = sample_hard_negatives(similarities_i)
+    wrong_images = sample_hard_negatives(similarities_t.T)
+    y_pairs = np.concatenate([y, y, y[wrong_texts]])
+    z_pairs = np.concatenate([z, z[wrong_images], z])
+    labels = np.array([1] * N + [0] * 2 * N)
+    logits = image_text_matching(fuse(y_pairs, z_pairs)[:, 0])
+    return cross_entropy(np.eye(2)[labels], logits)
+
+def masked_lm_loss(captions, z, z_m):
+    masked_captions, masked = mask_tokens(captions)
+    logits = predict_masked(masked_captions, masked, z)
+    logits_m = momentum_model(predict_masked, masked_captions, masked, z_m)
+    one_hot = np.zeros(logits.shape)
+    one_hot[np.arange(len(logits)), captions[masked]] = 1
+    return cross_entropy(soft_targets(one_hot, logits_m), logits)
+
+def albef(images, captions):
+    z, y, I_e, T_e = align(images, captions)
+    momentum_update()
+    z_m, _, I_m, T_m = momentum_model(align, images, captions)
+
+    loss_itc, similarities_i, similarities_t = contrastive_loss(I_e, T_e, I_m, T_m)
+    update_queue(I_m, T_m)
+    loss_itm = matching_loss(y, z, similarities_i, similarities_t)
+    loss_mlm = masked_lm_loss(captions, z, z_m)
+    return loss_itc, loss_itm, loss_mlm
 
 # 4. Forward Pass
-images = rng.normal(size=(hp["batch_size"], hp["channels"], hp["image_size"], hp["image_size"]))
-# [CLS] a dog chasing a man [SEP] and [CLS] a man chasing a dog [SEP]; 103 is [MASK].
-captions = np.array([[101, 1037, 3899, 11777, 1037, 2158, 102],
-                     [101, 1037, 2158, 11777, 1037, 3899, 102]])
-masked_positions = np.array([3])
-masked_captions = captions.copy()
-masked_captions[:, masked_positions] = 103
+# A few random batches, so that the queue fills up and starts dropping vectors.
+for step in range(hp["steps"]):
+    images = rng.normal(size=(hp["batch_size"], hp["channels"], hp["image_size"], hp["image_size"]))
+    captions = rng.integers(1000, hp["d_vocab"], size=(hp["batch_size"], hp["seq_len"]))
+    captions[:, 0], captions[:, -1] = hp["cls_id"], hp["sep_id"]
 
-similarities, match_probabilities, masked_probabilities = albef(
-    images, captions, masked_captions, masked_positions)
-
-print(similarities.shape, match_probabilities.shape, masked_probabilities.shape)
+    loss_itc, loss_itm, loss_mlm = albef(images, captions)
+    loss = loss_itc + loss_itm + loss_mlm
+    print(loss_itc, loss_itm, loss_mlm, loss, len(queue_i))
